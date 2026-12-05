@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FieldError } from "@/components/ui/action-form";
 import { SelectField, TextField } from "@/components/ui/field";
 import { PromoText, TagBadge } from "@/components/ui/tag-badge";
+import { contrastRatio, MIN_TEXT_CONTRAST } from "@/lib/color";
 
 interface Props {
   label?: string;
@@ -17,6 +18,8 @@ export function TagFields({ label = "", type = "BADGE", bgColor = "#ff0000", tex
   const [values, setValues] = useState({ label, type, bgColor, textColor });
   const set = (key: keyof typeof values) => (e: { target: { value: string } }) => setValues((v) => ({ ...v, [key]: e.target.value }));
   const preview = { label: values.label || "Texto", bgColor: values.bgColor, textColor: values.textColor };
+  // Círculo: texto sobre el fondo. Texto destacado: color sobre el fondo blanco de la página.
+  const ratio = values.type === "BADGE" ? contrastRatio(values.bgColor, values.textColor) : contrastRatio(values.bgColor, "#ffffff");
 
   return (
     <>
@@ -46,6 +49,11 @@ export function TagFields({ label = "", type = "BADGE", bgColor = "#ff0000", tex
       <div className="tag-preview" aria-label="Vista previa">
         {values.type === "BADGE" ? <TagBadge tag={preview} /> : <PromoText tag={preview} />}
       </div>
+      {ratio < MIN_TEXT_CONTRAST && (
+        <p className="alert alert-warning" role="status">
+          Contraste bajo ({ratio.toFixed(1).replace(".", ",")}:1): puede costar leerlo. Probá un color más oscuro; lo recomendado es al menos 4,5:1.
+        </p>
+      )}
     </>
   );
 }
