@@ -12,7 +12,7 @@ import { formatARS, toCents } from "@/lib/money";
 import { DELIVERY_LABELS, PAYMENT_LABELS } from "@/lib/orders/labels";
 import { formatOrderNumber, nextStatuses, ORDER_STATUS_LABELS } from "@/lib/orders/state-machine";
 import { PROVINCES } from "@/lib/provinces";
-import { CopyButton } from "../../_components/copy-button";
+import { CopyButton } from "@/components/ui/copy-button";
 import { PageHeader, StatusBadge } from "../../_components/ui";
 import {
   changeStatusAction,

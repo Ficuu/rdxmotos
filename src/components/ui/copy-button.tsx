@@ -10,7 +10,7 @@ export function CopyButton({ text, label = "Copiar" }: { text: string; label?: s
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt("Copiá el link:", text);
+      window.prompt("Copiá el texto:", text);
     }
   }
   return (
