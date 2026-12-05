@@ -1,0 +1,484 @@
+// Modelo de datos de la tienda.
+// Montos en pesos argentinos con Decimal(14, 2); la lógica de precios trabaja en centavos enteros.
+// Tablas y columnas en snake_case.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────── Enums ───────────────────────────
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum DeliveryMethod {
+  HOME // envío a domicilio por Correo Argentino
+  BRANCH // envío a sucursal de Correo Argentino
+  PICKUP // retiro en el local
+}
+
+enum PaymentMethod {
+  TRANSFER
+  CASH // solo con retiro en el local
+}
+
+enum TagType {
+  BADGE // círculo sobre la imagen ("2X1", "ENVÍO GRATIS")
+  PROMO // texto destacado ("¡LLEVÁ 2 Y PAGÁ 1!")
+}
+
+enum PromotionType {
+  BUY_X_PAY_Y // config: { buy, pay, scope }
+  PERCENTAGE // config: { percent, scope }
+  FREE_SHIPPING_OVER // config: { minSubtotal }
+}
+
+enum ShipmentStatus {
+  CREATED // orden dada de alta en Correo
+  CANCELLED // orden cancelada en Correo
+}
+
+// ─────────────────────────── Administración ───────────────────────────
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  username     String    @unique
+  passwordHash String    @map("password_hash") // bcrypt
+  name         String?
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  sessions      AdminSession[]
+  statusChanges OrderStatusHistory[]
+  payments      Payment[]
+
+  @@map("admin_users")
+}
+
+/// La cookie lleva un token aleatorio; acá se guarda solo su hash.
+model AdminSession {
+  id          String   @id @default(cuid())
+  tokenHash   String   @unique @map("token_hash")
+  adminUserId String   @map("admin_user_id")
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  adminUser AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+
+  @@index([adminUserId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+// ─────────────────────────── Configuración y contenido ───────────────────────────
+
+/// Fila única (id = 1). Datos operativos editables desde el panel.
+model StoreSettings {
+  id Int @id @default(1)
+
+  storeName String  @default("") @map("store_name")
+  phone     String? // se muestra en el footer
+  whatsapp  String? // número en formato internacional, sin "+"
+  email     String?
+  instagram String?
+  facebook  String?
+
+  promoBarText String? @map("promo_bar_text")
+
+  // Transferencia
+  bankName                String? @map("bank_name")
+  bankCbu                 String? @map("bank_cbu")
+  bankAlias               String? @map("bank_alias")
+  bankHolder              String? @map("bank_holder")
+  bankHolderTaxId         String? @map("bank_holder_tax_id")
+  transferDiscountEnabled Boolean @default(false) @map("transfer_discount_enabled")
+  transferDiscountPercent Decimal @default(0) @map("transfer_discount_percent") @db.Decimal(5, 2)
+
+  // Efectivo (solo con retiro en el local)
+  cashEnabled         Boolean @default(false) @map("cash_enabled")
+  cashDiscountEnabled Boolean @default(false) @map("cash_discount_enabled")
+  cashDiscountPercent Decimal @default(0) @map("cash_discount_percent") @db.Decimal(5, 2)
+
+  // Retiro en el local
+  pickupEnabled      Boolean @default(false) @map("pickup_enabled")
+  pickupAddress      String? @map("pickup_address")
+  pickupHours        String? @map("pickup_hours")
+  pickupInstructions String? @map("pickup_instructions")
+
+  // Envío
+  shippingCost          Decimal  @default(0) @map("shipping_cost") @db.Decimal(14, 2)
+  freeShippingThreshold Decimal? @map("free_shipping_threshold") @db.Decimal(14, 2)
+
+  /// Horas hasta cancelar automáticamente un pedido impago. Null: no se cancela solo.
+  unpaidOrderExpiryHours Int? @map("unpaid_order_expiry_hours")
+
+  /// Datos del remitente para Correo Argentino (nombre, domicilio, teléfono, email). Se valida con zod.
+  correoSender Json? @map("correo_sender")
+
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("store_settings")
+}
+
+/// Páginas de políticas y otras páginas de contenido.
+model Page {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  content   String // Markdown
+  published Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("pages")
+}
+
+model HeroSlide {
+  id             String   @id @default(cuid())
+  imageUrl       String   @map("image_url")
+  mobileImageUrl String?  @map("mobile_image_url")
+  alt            String
+  linkUrl        String?  @map("link_url")
+  sortOrder      Int      @default(0) @map("sort_order")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("hero_slides")
+}
+
+model NewsletterSubscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String?
+  createdAt      DateTime  @default(now()) @map("created_at")
+  unsubscribedAt DateTime? @map("unsubscribed_at")
+
+  @@map("newsletter_subscribers")
+}
+
+// ─────────────────────────── Catálogo ───────────────────────────
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  parentId    String?  @map("parent_id")
+  sortOrder   Int      @default(0) @map("sort_order")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Category[] @relation("CategoryTree")
+  products Product[]  @relation("product_categories")
+
+  @@index([parentId])
+  @@map("categories")
+}
+
+model Brand {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  logoUrl   String?  @map("logo_url")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  products Product[]
+
+  @@map("brands")
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  description    String? // Markdown
+  brandId        String?  @map("brand_id")
+  /// Precio de lista de una unidad.
+  price          Decimal  @db.Decimal(14, 2)
+  /// Precio anterior, para mostrar tachado y "% OFF". Opcional.
+  compareAtPrice Decimal? @map("compare_at_price") @db.Decimal(14, 2)
+  active         Boolean  @default(true)
+  featured       Boolean  @default(false) // grilla "Destacados"
+  sortOrder      Int      @default(0) @map("sort_order")
+
+  // Paquete para Correo Argentino (por unidad).
+  weightGrams Int? @map("weight_grams")
+  lengthCm    Int? @map("length_cm")
+  widthCm     Int? @map("width_cm")
+  heightCm    Int? @map("height_cm")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  brand      Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  categories Category[]       @relation("product_categories")
+  images     ProductImage[]
+  variants   ProductVariant[]
+  tags       Tag[]            @relation("product_tags")
+  orderItems OrderItem[]
+
+  @@index([brandId])
+  @@index([active, featured])
+  @@map("products")
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String  @map("product_id")
+  url       String
+  alt       String  @default("")
+  /// Si se indica, la imagen se muestra al elegir ese color.
+  color     String?
+  sortOrder Int     @default(0) @map("sort_order")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+  @@map("product_images")
+}
+
+/// Combinación de color y talle con su stock. Cada unidad del carrito apunta a una variante.
+model ProductVariant {
+  id        String   @id @default(cuid())
+  productId String   @map("product_id")
+  color     String?
+  size      String?
+  sku       String?  @unique
+  stock     Int      @default(0)
+  /// Si es null se usa el precio del producto.
+  price     Decimal? @db.Decimal(14, 2)
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@unique([productId, color, size])
+  @@map("product_variants")
+}
+
+model Tag {
+  id          String   @id @default(cuid())
+  label       String // texto visible
+  type        TagType
+  bgColor     String   @map("bg_color") // hex, ej. #FF0000
+  textColor   String   @map("text_color") // hex, ej. #FFFFFF
+  promotionId String?  @map("promotion_id")
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  promotion Promotion? @relation(fields: [promotionId], references: [id], onDelete: SetNull)
+  products  Product[]  @relation("product_tags")
+
+  @@index([promotionId])
+  @@map("tags")
+}
+
+/// El alcance de BUY_X_PAY_Y y PERCENTAGE son los productos con algún tag asociado a la promoción.
+model Promotion {
+  id        String        @id @default(cuid())
+  name      String
+  type      PromotionType
+  config    Json // validado con zod según el tipo
+  startsAt  DateTime?     @map("starts_at")
+  endsAt    DateTime?     @map("ends_at")
+  active    Boolean       @default(true)
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  tags Tag[]
+
+  @@index([active, startsAt, endsAt])
+  @@map("promotions")
+}
+
+// ─────────────────────────── Pedidos ───────────────────────────
+
+model Order {
+  id          String      @id @default(cuid())
+  /// Se muestra como RDX-000123.
+  number      Int         @unique @default(autoincrement())
+  /// Token aleatorio para la página del pedido y el seguimiento público.
+  publicToken String      @unique @map("public_token")
+  status      OrderStatus @default(PENDING_PAYMENT)
+
+  // Comprador
+  customerName  String  @map("customer_name")
+  customerEmail String  @map("customer_email")
+  customerPhone String  @map("customer_phone")
+  customerDni   String? @map("customer_dni")
+
+  // Entrega
+  deliveryMethod DeliveryMethod @map("delivery_method")
+  // Domicilio (HOME)
+  street         String?
+  streetNumber   String?        @map("street_number")
+  floor          String?
+  apartment      String?
+  city           String?
+  /// Código de provincia de Correo Argentino (stateId).
+  provinceCode   String?        @map("province_code")
+  postalCode     String?        @map("postal_code")
+  // Sucursal (BRANCH): copia de los datos al momento del pedido.
+  agencyId       String?        @map("agency_id")
+  agencyName     String?        @map("agency_name")
+  agencyAddress  String?        @map("agency_address")
+
+  paymentMethod PaymentMethod @map("payment_method")
+
+  // Totales congelados al crear el pedido
+  subtotal               Decimal @db.Decimal(14, 2)
+  promotionDiscount      Decimal @default(0) @map("promotion_discount") @db.Decimal(14, 2)
+  paymentDiscountPercent Decimal @default(0) @map("payment_discount_percent") @db.Decimal(5, 2)
+  paymentDiscount        Decimal @default(0) @map("payment_discount") @db.Decimal(14, 2)
+  shippingCost           Decimal @default(0) @map("shipping_cost") @db.Decimal(14, 2)
+  total                  Decimal @db.Decimal(14, 2)
+  /// Promociones aplicadas: id, nombre, tipo y monto.
+  appliedPromotions      Json    @default("[]") @map("applied_promotions")
+
+  customerNotes String?   @map("customer_notes")
+  adminNotes    String?   @map("admin_notes")
+  /// Pasado este momento, un pedido en PENDING_PAYMENT se cancela solo.
+  expiresAt     DateTime? @map("expires_at")
+  paidAt        DateTime? @map("paid_at")
+  cancelledAt   DateTime? @map("cancelled_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  items         OrderItem[]
+  statusHistory OrderStatusHistory[]
+  payments      Payment[]
+  shipment      Shipment?
+
+  @@index([status, createdAt])
+  @@index([status, expiresAt])
+  @@index([customerEmail])
+  @@map("orders")
+}
+
+/// Una línea por variante. Nombre, color, talle y precio se copian al crear el pedido.
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String  @map("order_id")
+  productId   String? @map("product_id")
+  variantId   String? @map("variant_id")
+  productName String  @map("product_name")
+  color       String?
+  size        String?
+  sku         String?
+  unitPrice   Decimal @map("unit_price") @db.Decimal(14, 2)
+  quantity    Int
+  /// Parte del descuento por promociones asignada a esta línea.
+  discount    Decimal @default(0) @db.Decimal(14, 2)
+  lineTotal   Decimal @map("line_total") @db.Decimal(14, 2)
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([variantId])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id          String       @id @default(cuid())
+  orderId     String       @map("order_id")
+  fromStatus  OrderStatus? @map("from_status")
+  toStatus    OrderStatus  @map("to_status")
+  note        String?
+  /// Null cuando el cambio lo hace el sistema (creación, vencimiento).
+  adminUserId String?      @map("admin_user_id")
+  createdAt   DateTime     @default(now()) @map("created_at")
+
+  order     Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  adminUser AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@map("order_status_history")
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  orderId     String        @map("order_id")
+  method      PaymentMethod
+  amount      Decimal       @db.Decimal(14, 2)
+  /// Número de operación de la transferencia, si lo hay.
+  reference   String?
+  note        String?
+  receivedAt  DateTime      @default(now()) @map("received_at")
+  adminUserId String?       @map("admin_user_id")
+
+  order     Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  adminUser AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+// ─────────────────────────── Envíos ───────────────────────────
+
+model Shipment {
+  id             String         @id @default(cuid())
+  orderId        String         @unique @map("order_id")
+  trackingNumber String?        @unique @map("tracking_number")
+  status         ShipmentStatus @default(CREATED)
+
+  // Paquete declarado en el alta
+  weightGrams   Int     @map("weight_grams")
+  lengthCm      Int     @map("length_cm")
+  widthCm       Int     @map("width_cm")
+  heightCm      Int     @map("height_cm")
+  declaredValue Decimal @map("declared_value") @db.Decimal(14, 2)
+
+  /// Último estado informado por el tracking de Correo.
+  lastTrackingStatus String?   @map("last_tracking_status")
+  lastTrackingSyncAt DateTime? @map("last_tracking_sync_at")
+  cancelledAt        DateTime? @map("cancelled_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  order  Order           @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  events ShipmentEvent[]
+
+  @@map("shipments")
+}
+
+/// Eventos de tracking normalizados. Sin datos personales.
+model ShipmentEvent {
+  id          String   @id @default(cuid())
+  shipmentId  String   @map("shipment_id")
+  occurredAt  DateTime @map("occurred_at")
+  code        String?
+  description String
+  location    String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@unique([shipmentId, occurredAt, description])
+  @@index([shipmentId, occurredAt])
+  @@map("shipment_events")
+}
