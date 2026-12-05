@@ -2,6 +2,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { PrismaClient } from "@/generated/prisma/client";
 import { createOrder } from "@/lib/orders/create-order";
+import { dispatchManually } from "@/lib/orders/dispatch";
 import { OrderError } from "@/lib/orders/errors";
 import { cancelExpiredOrders } from "@/lib/orders/expire";
 import { InvalidTransitionError } from "@/lib/orders/state-machine";
@@ -262,6 +263,44 @@ describe.skipIf(!url)("pedidos contra PostgreSQL", () => {
       expect(order.payments).toEqual([expect.objectContaining({ method: "CASH" })]);
       expect(order.statusHistory.map((h) => h.toStatus)).toEqual(["PENDING_PAYMENT", "PAID", "DELIVERED"]);
       expect(await stockOf(variants.rojoL)).toBe(0);
+    });
+  });
+
+  describe("despacho manual", () => {
+    const home = () =>
+      checkout({
+        delivery: { method: "HOME", street: "Calle", streetNumber: "123", city: "La Plata", provinceCode: "B", postalCode: "1900", floor: undefined, apartment: undefined },
+        items: [{ variantId: variants.unico, quantity: 1 }],
+      });
+
+    it("crea el envío y pasa a despachado en una sola operación", async () => {
+      const { id } = await createOrder(db, home(), { now: NOW });
+      await confirmPayment(db, id);
+      await transitionOrder(db, id, "PREPARING");
+      await dispatchManually(db, id, "TN123456789AR");
+      const order = await db.order.findUniqueOrThrow({ where: { id }, include: { shipment: true, statusHistory: { orderBy: { createdAt: "asc" } } } });
+      expect(order.status).toBe("SHIPPED");
+      expect(order.shipment).toMatchObject({ trackingNumber: "TN123456789AR", createdViaApi: false, status: "CREATED" });
+      expect(order.statusHistory.at(-1)?.note).toMatch(/TN123456789AR/);
+    });
+
+    it("no despacha si el pedido no está en preparación, es retiro o el seguimiento ya se usó", async () => {
+      const unpaid = await createOrder(db, home(), { now: NOW });
+      await expect(dispatchManually(db, unpaid.id, "TN000000001AR")).rejects.toBeInstanceOf(InvalidTransitionError);
+      expect(await db.shipment.count()).toBe(0);
+
+      const pickup = await createOrder(db, checkout(), { now: NOW });
+      await expect(dispatchManually(db, pickup.id, "TN000000002AR")).rejects.toMatchObject({ code: "INVALID_INPUT" });
+
+      const a = await createOrder(db, home(), { now: NOW });
+      const b = await createOrder(db, home(), { now: NOW });
+      for (const o of [a, b]) {
+        await confirmPayment(db, o.id);
+        await transitionOrder(db, o.id, "PREPARING");
+      }
+      await dispatchManually(db, a.id, "TN000000003AR");
+      await expect(dispatchManually(db, b.id, "TN000000003AR")).rejects.toMatchObject({ code: "INVALID_INPUT" });
+      expect((await db.order.findUniqueOrThrow({ where: { id: b.id } })).status).toBe("PREPARING");
     });
   });
 

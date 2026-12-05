@@ -446,12 +446,15 @@ model Shipment {
   trackingNumber String?        @unique @map("tracking_number")
   status         ShipmentStatus @default(CREATED)
 
-  // Paquete declarado en el alta
-  weightGrams   Int     @map("weight_grams")
-  lengthCm      Int     @map("length_cm")
-  widthCm       Int     @map("width_cm")
-  heightCm      Int     @map("height_cm")
-  declaredValue Decimal @map("declared_value") @db.Decimal(14, 2)
+  /// true si la orden se dio de alta en la API de Correo; false si se cargó el tracking a mano.
+  createdViaApi Boolean @default(false) @map("created_via_api")
+
+  // Paquete declarado en el alta (solo si se creó por la API)
+  weightGrams   Int?     @map("weight_grams")
+  lengthCm      Int?     @map("length_cm")
+  widthCm       Int?     @map("width_cm")
+  heightCm      Int?     @map("height_cm")
+  declaredValue Decimal? @map("declared_value") @db.Decimal(14, 2)
 
   /// Último estado informado por el tracking de Correo.
   lastTrackingStatus String?   @map("last_tracking_status")

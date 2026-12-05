@@ -9,7 +9,8 @@ export class OrderError extends Error {
       | "PAYMENT_NOT_AVAILABLE"
       | "AGENCY_NOT_FOUND"
       | "NOT_FOUND"
-      | "CONCURRENT_UPDATE",
+      | "CONCURRENT_UPDATE"
+      | "INVALID_INPUT",
     readonly details: string[] = [],
   ) {
     super(message);

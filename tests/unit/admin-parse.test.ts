@@ -1,0 +1,108 @@
+import { describe, expect, it } from "vitest";
+import { csvCell, toCsv } from "@/lib/admin/csv";
+import { formToObject, parseMoneyInput, slugify } from "@/lib/admin/parse";
+import { productSchema, promotionBaseSchema, settingsSchema } from "@/lib/admin/schemas";
+import { fromDateTimeLocal, toDateTimeLocal } from "@/lib/dates";
+
+describe("parseMoneyInput", () => {
+  it.each([
+    ["89990", 8_999_000],
+    ["89990.5", 8_999_050],
+    ["89990,50", 8_999_050],
+    ["89.990", 8_999_000],
+    ["1.234.567,89", 123_456_789],
+    ["$ 89.990", 8_999_000],
+    ["89.99", 8_999],
+    ["0", 0],
+    ["10.123", 1_012_300],
+  ])("%s → %i centavos", (input, cents) => {
+    expect(parseMoneyInput(input)).toBe(cents);
+  });
+
+  it.each(["", "abc", "1,2,3", "89.990.5", "-10", "10.1234"])("rechaza %j", (input) => {
+    expect(parseMoneyInput(input)).toBeNull();
+  });
+});
+
+describe("slugify", () => {
+  it("quita acentos, espacios y símbolos", () => {
+    expect(slugify("Casco LS2 Rapid — Ñandú Edición!")).toBe("casco-ls2-rapid-nandu-edicion");
+  });
+});
+
+describe("formToObject", () => {
+  it("convierte los campos repetidos en array", () => {
+    const fd = new FormData();
+    fd.append("name", "Casco");
+    fd.append("tagIds", "a");
+    fd.append("tagIds", "b");
+    expect(formToObject(fd, ["tagIds", "categoryIds"])).toEqual({ name: "Casco", tagIds: ["a", "b"], categoryIds: [] });
+  });
+});
+
+describe("productSchema", () => {
+  const base = { name: "Casco", price: "89.990", active: "on", categoryIds: [], tagIds: [] };
+
+  it("convierte precios a centavos y checkboxes a booleanos", () => {
+    const p = productSchema.parse({ ...base, compareAtPrice: "", weightGrams: "1500" });
+    expect(p).toMatchObject({ price: 8_999_000, compareAtPrice: undefined, active: true, featured: false, weightGrams: 1500 });
+  });
+
+  it("el precio anterior tiene que ser mayor al de lista", () => {
+    const r = productSchema.safeParse({ ...base, compareAtPrice: "80000" });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toEqual(["compareAtPrice"]);
+  });
+});
+
+describe("promotionBaseSchema", () => {
+  it("interpreta las fechas en hora argentina y exige fin posterior al inicio", () => {
+    const ok = promotionBaseSchema.parse({ name: "2x1", type: "BUY_X_PAY_Y", startsAt: "2026-12-01T00:00", endsAt: "" });
+    expect(ok.startsAt?.toISOString()).toBe("2026-12-01T03:00:00.000Z");
+    const bad = promotionBaseSchema.safeParse({ name: "2x1", type: "BUY_X_PAY_Y", startsAt: "2026-12-02T00:00", endsAt: "2026-12-01T00:00" });
+    expect(bad.success).toBe(false);
+  });
+});
+
+describe("settingsSchema", () => {
+  const base = { storeName: "RDX Motos", shippingCost: "5000", transferDiscountPercent: "0", cashDiscountPercent: "0", sender: {} };
+
+  it("el efectivo requiere retiro en el local", () => {
+    const r = settingsSchema.safeParse({ ...base, cashEnabled: "on" });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues.map((i) => i.path.join("."))).toContain("cashEnabled");
+  });
+
+  it("valida CBU de 22 dígitos y normaliza el WhatsApp", () => {
+    const r = settingsSchema.safeParse({ ...base, bankCbu: "123", whatsapp: "+54 9 351 123-4567" });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues.map((i) => i.path.join("."))).toEqual(["bankCbu"]);
+    const ok = settingsSchema.parse({ ...base, whatsapp: "+54 9 351 123-4567" });
+    expect(ok.whatsapp).toBe("5493511234567");
+  });
+
+  it("un descuento activado necesita porcentaje", () => {
+    const r = settingsSchema.safeParse({ ...base, transferDiscountEnabled: "on" });
+    expect(r.error?.issues.map((i) => i.path.join("."))).toEqual(["transferDiscountPercent"]);
+  });
+});
+
+describe("fechas", () => {
+  it("datetime-local ida y vuelta en hora argentina", () => {
+    const d = fromDateTimeLocal("2026-12-24T21:30")!;
+    expect(d.toISOString()).toBe("2026-12-25T00:30:00.000Z");
+    expect(toDateTimeLocal(d)).toBe("2026-12-24T21:30");
+    expect(fromDateTimeLocal("24/12/2026")).toBeNull();
+  });
+});
+
+describe("CSV", () => {
+  it("escapa comillas, separadores y neutraliza fórmulas", () => {
+    expect(csvCell('Juan "el" Pérez')).toBe('"Juan ""el"" Pérez"');
+    expect(csvCell("a,b")).toBe('"a,b"');
+    expect(csvCell("=HYPERLINK(\"x\")")).toBe('"\'=HYPERLINK(""x"")"');
+    expect(csvCell("+5491")).toBe("'+5491");
+    expect(csvCell(null)).toBe("");
+    expect(toCsv([["email"], ["a@b.com"]])).toBe("﻿email\r\na@b.com\r\n");
+  });
+});
