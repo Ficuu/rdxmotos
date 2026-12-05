@@ -71,7 +71,6 @@ export default async function ProductPage({ params }: { params: Params }) {
         images={product.images}
         variants={product.variants}
         tags={product.tags}
-        transferDiscountPercent={settings.transferDiscountPercent}
         header={
           <>
             {product.brand && (

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { BadgeStack, type TagView } from "@/components/ui/tag-badge";
 import { Price } from "@/components/ui/price";
 import { addToCart, MAX_QUANTITY, useCart } from "@/lib/cart/storage";
-import { formatARS, percentOf, type Cents } from "@/lib/money";
+import type { Cents } from "@/lib/money";
 import {
   colorHasStock,
   distinctValues,
@@ -27,12 +27,11 @@ interface Props {
   images: ImageOption[];
   variants: VariantOption[];
   tags: TagView[];
-  transferDiscountPercent: number | null;
   header: React.ReactNode;
   details: React.ReactNode;
 }
 
-export function ProductPurchase({ name, price, compareAt, images, variants, tags, transferDiscountPercent, header, details }: Props) {
+export function ProductPurchase({ name, price, compareAt, images, variants, tags, header, details }: Props) {
   const colors = distinctValues(variants, "color");
   const sizes = distinctValues(variants, "size");
   const [color, setColor] = useState<string | null>(() => initialColor(variants));
@@ -94,11 +93,6 @@ export function ProductPurchase({ name, price, compareAt, images, variants, tags
       <div className="product-info">
         {header}
         <Price price={unitPrice} compareAt={compareAt} />
-        {transferDiscountPercent && (
-          <p className="product-transfer">
-            <strong>{formatARS(unitPrice - percentOf(unitPrice, transferDiscountPercent))}</strong> pagando con transferencia ({transferDiscountPercent}% OFF)
-          </p>
-        )}
         {tags
           .filter((t) => t.type === "PROMO")
           .map((t) => (

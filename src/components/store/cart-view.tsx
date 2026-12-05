@@ -7,7 +7,7 @@ import { formatARS } from "@/lib/money";
 import { CartSummary } from "./cart-summary";
 import { useHydrated, useQuote } from "./use-quote";
 
-export function CartView({ transferDiscountPercent, cashDiscountPercent }: { transferDiscountPercent: number | null; cashDiscountPercent: number | null }) {
+export function CartView() {
   const hydrated = useHydrated();
   const items = useCart();
   const { quote, error, loading, notices, dismissNotices } = useQuote(items, null, null);
@@ -95,12 +95,6 @@ export function CartView({ transferDiscountPercent, cashDiscountPercent }: { tra
           <CartSummary quote={quote} shipping={false} />
           {quote.missingForFreeShipping !== null && (
             <p className="alert alert-info">Te faltan {formatARS(quote.missingForFreeShipping)} para tener envío gratis.</p>
-          )}
-          {(transferDiscountPercent || cashDiscountPercent) && (
-            <ul className="cart-pay-hints">
-              {transferDiscountPercent && <li>{transferDiscountPercent}% OFF pagando con transferencia.</li>}
-              {cashDiscountPercent && <li>{cashDiscountPercent}% OFF pagando en efectivo al retirar en el local.</li>}
-            </ul>
           )}
           <Link href="/checkout" className="btn btn-primary btn-block" aria-disabled={loading || undefined}>
             Iniciar compra
