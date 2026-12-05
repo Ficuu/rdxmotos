@@ -59,15 +59,32 @@ function FormMessage({ state, showSuccess }: { state: ActionState; showSuccess: 
   );
 }
 
+/** Para formularios que no usan ActionForm pero quieren mostrar errores por campo con los mismos componentes. */
+export function FormStateProvider({ pending, state, children }: { pending: boolean; state: ActionState; children: ReactNode }) {
+  return <FormContext.Provider value={{ pending, state }}>{children}</FormContext.Provider>;
+}
+
 export function useFormState() {
   return useContext(FormContext);
 }
 
-export function SubmitButton({ children, className = "btn btn-primary", name, value }: { children: ReactNode; className?: string; name?: string; value?: string }) {
+export function SubmitButton({
+  children,
+  className = "btn btn-primary",
+  name,
+  value,
+  pendingLabel = "Guardando…",
+}: {
+  children: ReactNode;
+  className?: string;
+  name?: string;
+  value?: string;
+  pendingLabel?: string;
+}) {
   const { pending } = useFormState();
   return (
     <button type="submit" className={className} disabled={pending} aria-busy={pending} name={name} value={value}>
-      {pending ? "Guardando…" : children}
+      {pending ? pendingLabel : children}
     </button>
   );
 }

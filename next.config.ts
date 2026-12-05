@@ -28,6 +28,15 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg", "pg"],
+  images: {
+    // Solo imágenes propias: las subidas desde el panel (nombres aleatorios e inmutables) y la marca.
+    localPatterns: [
+      { pathname: "/uploads/**", search: "" },
+      { pathname: "/brand/**", search: "" },
+    ],
+    formats: ["image/webp"],
+    minimumCacheTTL: 31_536_000,
+  },
   experimental: {
     // Subida de imágenes desde el panel: hasta 5 archivos de 5 MB por envío.
     serverActions: { bodySizeLimit: "26mb" },

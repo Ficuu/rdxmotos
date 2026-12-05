@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/action-form";
 import { CheckboxField, SelectField, TextAreaField, TextField } from "@/components/ui/field";
 import { correoSenderSchema } from "@/lib/admin/schemas";
+import { benefitsSchema } from "@/lib/store/settings";
 import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
 import { PROVINCES } from "@/lib/provinces";
@@ -15,6 +16,8 @@ export default async function SettingsPage() {
   const s = await db().storeSettings.findUnique({ where: { id: 1 } });
   const senderParsed = correoSenderSchema.safeParse(s?.correoSender ?? {});
   const sender = senderParsed.success ? senderParsed.data : {};
+  const benefitsParsed = benefitsSchema.safeParse(s?.benefits ?? []);
+  const benefits = benefitsParsed.success ? benefitsParsed.data : [];
   const v = (x: { toString(): string } | null | undefined) => (x === null || x === undefined ? "" : x.toString());
 
   return (
@@ -29,11 +32,25 @@ export default async function SettingsPage() {
             <TextField label="Teléfono" name="phone" defaultValue={v(s?.phone)} />
             <TextField label="WhatsApp" name="whatsapp" inputMode="numeric" defaultValue={v(s?.whatsapp)} hint="Con código de país y área, sin + ni espacios. Ej.: 5493511234567" />
           </div>
-          <TextField label="Email de contacto" name="email" type="email" defaultValue={v(s?.email)} />
+          <div className="form-row">
+            <TextField label="Email de contacto" name="email" type="email" defaultValue={v(s?.email)} />
+            <TextField label="Ciudad" name="city" defaultValue={v(s?.city)} hint="Se muestra en el pie. Ej.: Córdoba, Argentina" />
+          </div>
           <div className="form-row">
             <TextField label="Instagram" name="instagram" defaultValue={v(s?.instagram)} placeholder="https://instagram.com/..." />
             <TextField label="Facebook" name="facebook" defaultValue={v(s?.facebook)} placeholder="https://facebook.com/..." />
           </div>
+        </section>
+
+        <section className="card">
+          <h2>Beneficios de la home</h2>
+          <p className="field-hint">Hasta 4 bloques debajo del carrusel. Si los dejás vacíos, se muestran los textos por defecto (envíos, transferencia y compra segura).</p>
+          {[0, 1, 2, 3].map((i) => (
+            <div className="form-row" key={i}>
+              <TextField label={`Título ${i + 1}`} name={`benefits.${i}.title`} id={`benefit-title-${i}`} defaultValue={benefits[i]?.title ?? ""} maxLength={60} />
+              <TextField label={`Texto ${i + 1}`} name={`benefits.${i}.text`} id={`benefit-text-${i}`} defaultValue={benefits[i]?.text ?? ""} maxLength={140} />
+            </div>
+          ))}
         </section>
 
         <section className="card">

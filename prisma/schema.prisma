@@ -97,6 +97,11 @@ model StoreSettings {
   facebook  String?
 
   promoBarText String? @map("promo_bar_text")
+  /// Bloque de beneficios de la home: lista de { title, text }. Se valida con zod.
+  benefits     Json?
+
+  /// Ciudad o zona que se muestra en el pie (no la dirección de retiro).
+  city String?
 
   // Transferencia
   bankName                String? @map("bank_name")

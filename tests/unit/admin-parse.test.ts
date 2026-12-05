@@ -116,3 +116,14 @@ describe("contrastRatio", () => {
     expect(contrastRatio("#e60000", "#ffffff")).toBeGreaterThan(4.5);
   });
 });
+
+describe("settingsSchema: beneficios", () => {
+  const base = { storeName: "RDX Motos", shippingCost: "5000", transferDiscountPercent: "0", cashDiscountPercent: "0", sender: {} };
+  it("descarta filas vacías y exige título si hay texto", () => {
+    const ok = settingsSchema.safeParse({ ...base, benefits: [{ title: "Cuotas", text: "Sin interés" }, { title: "", text: "" }] });
+    expect(ok.success && ok.data.benefits).toEqual([{ title: "Cuotas", text: "Sin interés" }]);
+    const bad = settingsSchema.safeParse({ ...base, benefits: [{ title: "", text: "Solo texto" }] });
+    expect(bad.success).toBe(false);
+    expect(bad.error?.issues[0]?.path).toEqual(["benefits", 0, "title"]);
+  });
+});

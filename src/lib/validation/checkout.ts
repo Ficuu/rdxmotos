@@ -1,12 +1,17 @@
 import { z } from "zod";
 import { PROVINCE_CODES } from "@/lib/provinces";
 
-const text = (min: number, max: number) => z.string().trim().min(min).max(max);
+const text = (min: number, max: number) =>
+  z
+    .string({ error: "Completá este campo" })
+    .trim()
+    .min(min, min <= 1 ? "Completá este campo" : `Tiene que tener al menos ${min} caracteres`)
+    .max(max, `Hasta ${max} caracteres`);
 const optionalText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max)
+    .max(max, `Hasta ${max} caracteres`)
     .optional()
     .transform((v) => (v ? v : undefined));
 
@@ -22,7 +27,7 @@ const homeDelivery = z.object({
   floor: optionalText(10),
   apartment: optionalText(10),
   city: text(2, 80),
-  provinceCode: z.enum(PROVINCE_CODES),
+  provinceCode: z.enum(PROVINCE_CODES, { error: "Elegí una provincia" }),
   postalCode: z
     .string()
     .trim()
@@ -32,7 +37,7 @@ const homeDelivery = z.object({
 
 const branchDelivery = z.object({
   method: z.literal("BRANCH"),
-  provinceCode: z.enum(PROVINCE_CODES),
+  provinceCode: z.enum(PROVINCE_CODES, { error: "Elegí una provincia" }),
   agencyId: text(1, 40),
 });
 

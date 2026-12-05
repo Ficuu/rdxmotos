@@ -196,6 +196,22 @@ export const settingsSchema = z
     instagram: linkField,
     facebook: linkField,
     promoBarText: optionalString(200),
+    city: optionalString(80),
+    benefits: z
+      .array(
+        z.object({
+          title: z.string().trim().max(60, "Hasta 60 caracteres"),
+          text: z.string().trim().max(140, "Hasta 140 caracteres"),
+        }),
+      )
+      .max(4)
+      .default([])
+      .superRefine((rows, ctx) => {
+        rows.forEach((r, i) => {
+          if (!r.title && r.text) ctx.addIssue({ code: "custom", path: [i, "title"], message: "Falta el título" });
+        });
+      })
+      .transform((rows) => rows.filter((r) => r.title)),
 
     bankName: optionalString(80),
     bankCbu: digits(22, 22, "El CBU/CVU tiene 22 dígitos"),
