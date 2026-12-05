@@ -106,3 +106,13 @@ describe("CSV", () => {
     expect(toCsv([["email"], ["a@b.com"]])).toBe("﻿email\r\na@b.com\r\n");
   });
 });
+
+describe("contrastRatio", () => {
+  it("calcula la relación WCAG", async () => {
+    const { contrastRatio } = await import("@/lib/color");
+    expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 5);
+    expect(contrastRatio("#ffffff", "#ff0000")).toBeCloseTo(4.0, 1);
+    expect(contrastRatio("#cc0000", "#ffffff")).toBeCloseTo(5.89, 1);
+    expect(contrastRatio("#e60000", "#ffffff")).toBeGreaterThan(4.5);
+  });
+});
