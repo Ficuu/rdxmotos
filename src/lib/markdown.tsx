@@ -24,7 +24,11 @@ export function parseBlocks(source: string): Block[] {
     paragraph = [];
     list = null;
   };
-  for (const raw of source.replace(/\r\n?/g, "\n").split("\n")) {
+  const lines = source.replace(/\r\n?/g, "\n").split("\n");
+  // El título más alto del texto pasa a h2 (el h1 de la página es el título del producto o de la página) y
+  // el resto queda relativo a ese, para no saltear niveles aunque el texto empiece con ## o ###.
+  const top = Math.min(4, ...lines.map((l) => /^(#{1,3})\s+\S/.exec(l.trimEnd())?.[1]!.length ?? 4));
+  for (const raw of lines) {
     const line = raw.trimEnd();
     const heading = /^(#{1,3})\s+(.+)$/.exec(line);
     const bullet = /^\s*[-*•]\s+(.+)$/.exec(line);
@@ -33,8 +37,7 @@ export function parseBlocks(source: string): Block[] {
       flush();
     } else if (heading) {
       flush();
-      // # se baja a h2: el h1 de la página es el título del producto o de la página.
-      blocks.push({ kind: "heading", level: (heading[1]!.length + 1) as 2 | 3 | 4, text: heading[2]! });
+      blocks.push({ kind: "heading", level: (heading[1]!.length - top + 2) as 2 | 3 | 4, text: heading[2]! });
     } else if (bullet || numbered) {
       const ordered = Boolean(numbered);
       if (paragraph.length || (list && list.ordered !== ordered)) flush();

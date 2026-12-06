@@ -10,5 +10,6 @@ src/generated/
 next-env.d.ts
 *.tsbuildinfo
 e2e/.uploads/
+e2e/.tls/
 test-results/
 playwright-report/

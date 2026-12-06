@@ -162,12 +162,13 @@ test.describe("seguridad", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   });
 
-  test("ni el HTML ni el JS servido contienen secretos ni llaman a terceros", async ({ page }) => {
+  test("ni el HTML ni el JS servido contienen secretos ni llaman a terceros", async ({ page, baseURL }) => {
     const bodies: string[] = [];
     const external: string[] = [];
+    const origin = new URL(baseURL!).origin;
     page.on("response", async (res) => {
       const url = res.url();
-      if (!url.startsWith("http://localhost")) {
+      if (new URL(url).origin !== origin) {
         external.push(url);
         return;
       }
