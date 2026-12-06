@@ -39,6 +39,7 @@ async function loadOrder(id: string) {
       payments: { orderBy: { receivedAt: "asc" }, include: { adminUser: { select: { name: true, username: true } } } },
       statusHistory: { orderBy: { createdAt: "asc" }, include: { adminUser: { select: { name: true, username: true } } } },
       shipment: { include: { events: { orderBy: { occurredAt: "desc" }, take: 10 } } },
+      withdrawalRequests: { orderBy: { createdAt: "desc" }, select: { id: true, code: true, status: true, createdAt: true } },
     },
   });
 }
@@ -83,6 +84,12 @@ export default async function OrderPage({ params, searchParams }: Params) {
           {DONE_MESSAGES[hecho]}
         </div>
       )}
+      {order.withdrawalRequests.map((w) => (
+        <div key={w.id} className={`alert ${w.status === "RECEIVED" ? "alert-warning" : "alert-info"}`}>
+          {w.status === "RECEIVED" ? "El comprador pidió arrepentirse de esta compra" : "Solicitud de arrepentimiento resuelta"} el{" "}
+          {formatDateTime(w.createdAt)}: <Link href={`/admin/arrepentimientos/${w.id}`}>{w.code}</Link>.
+        </div>
+      ))}
       <p className="muted">
         Creado el {formatDateTime(order.createdAt)}
         {order.status === "PENDING_PAYMENT" && order.expiresAt && <> · vence el {formatDateTime(order.expiresAt)} si no se paga</>}

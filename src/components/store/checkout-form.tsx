@@ -13,6 +13,7 @@ import { formatARS, type Cents } from "@/lib/money";
 import { DELIVERY_LABELS, PAYMENT_LABELS } from "@/lib/orders/labels";
 import type { PublicSettings } from "@/lib/store/settings";
 import { CartSummary } from "./cart-summary";
+import { PrivacyNote } from "./privacy-note";
 import { useHydrated, useQuote } from "./use-quote";
 
 type Delivery = "HOME" | "BRANCH" | "PICKUP";
@@ -26,11 +27,12 @@ interface Props {
   cashDiscountPercent: number | null;
   provinces: { value: string; label: string }[];
   branchAvailable: boolean;
+  privacyPublished: boolean;
 }
 
 const text = (fd: FormData, name: string) => String(fd.get(name) ?? "");
 
-export function CheckoutForm({ shippingCost, pickup, cashEnabled, transferDiscountPercent, cashDiscountPercent, provinces, branchAvailable }: Props) {
+export function CheckoutForm({ shippingCost, pickup, cashEnabled, transferDiscountPercent, cashDiscountPercent, provinces, branchAvailable, privacyPublished }: Props) {
   const router = useRouter();
   const hydrated = useHydrated();
   const items = useCart();
@@ -270,6 +272,9 @@ export function CheckoutForm({ shippingCost, pickup, cashEnabled, transferDiscou
           <p className="field-hint checkout-terms">
             Reservamos los productos cuando se acredita el pago. <Link href="/carrito">Modificar carrito</Link>
           </p>
+          <PrivacyNote policyPublished={privacyPublished}>
+            Usamos tus datos solo para gestionar el pedido, el pago y la entrega. Los de entrega se comparten con Correo Argentino si elegís envío.
+          </PrivacyNote>
         </aside>
       </form>
     </FormStateProvider>

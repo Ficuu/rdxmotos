@@ -489,3 +489,16 @@ address {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.pre-wrap {
+  white-space: pre-wrap;
+}
+
+.status-withdrawal-RECEIVED {
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+}
+.status-withdrawal-RESOLVED {
+  color: var(--color-success);
+  background: var(--color-success-bg);
+}

@@ -144,12 +144,20 @@ export const slideSchema = z.object({
   active: checkbox,
 });
 
-export const pageSchema = z.object({
-  title: requiredString(2, 120),
-  slug: optionalSlug,
-  content: z.string().max(100_000),
-  published: checkbox,
-});
+/** Marca de las plantillas para los datos que tiene que completar el local. */
+export const PLACEHOLDER_MARK = "[COMPLETAR";
+
+export const pageSchema = z
+  .object({
+    title: requiredString(2, 120),
+    slug: optionalSlug,
+    content: z.string().max(100_000),
+    published: checkbox,
+  })
+  .refine((page) => !page.published || !page.content.includes(PLACEHOLDER_MARK), {
+    path: ["content"],
+    message: "Completá los datos marcados con [COMPLETAR …] antes de publicar.",
+  });
 
 const optionalEmail = z.preprocess(
   (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
@@ -284,3 +292,5 @@ export const manualDispatchSchema = z.object({
 
 export const adminNotesSchema = z.object({ adminNotes: optionalString(5000) });
 
+
+export const withdrawalResolutionSchema = z.object({ resolutionNote: optionalString(2000) });

@@ -69,7 +69,7 @@ export function clientIp(headers: Headers): string {
 const globalLimiters = globalThis as unknown as { __rdxLimiters?: Record<string, SlidingWindowLimiter> };
 
 /** Limitadores compartidos por toda la app (sobreviven a la recarga en caliente). */
-export type LimiterName = "login-user" | "login-ip" | "checkout-ip" | "tracking-ip" | "quote-ip" | "newsletter-ip";
+export type LimiterName = "login-user" | "login-ip" | "checkout-ip" | "tracking-ip" | "quote-ip" | "newsletter-ip" | "withdrawal-ip";
 
 export function limiter(name: LimiterName): SlidingWindowLimiter {
   const store = (globalLimiters.__rdxLimiters ??= {});
@@ -80,6 +80,7 @@ export function limiter(name: LimiterName): SlidingWindowLimiter {
     "tracking-ip": [30, 5 * 60_000],
     "quote-ip": [300, 5 * 60_000],
     "newsletter-ip": [5, 10 * 60_000],
+    "withdrawal-ip": [5, 10 * 60_000],
   } as const;
   const [limit, windowMs] = config[name];
   return (store[name] ??= new SlidingWindowLimiter(limit, windowMs));

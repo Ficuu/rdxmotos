@@ -5,9 +5,10 @@ import { Newsletter } from "@/components/store/newsletter";
 import { ProductGrid } from "@/components/store/product-card";
 import { db } from "@/lib/db";
 import { featuredProducts, getPublicSettings, listProducts } from "@/lib/store/catalog";
+import { isPrivacyPolicyPublished } from "@/lib/store/pages";
 
 export default async function HomePage() {
-  const [settings, slides, featured] = await Promise.all([
+  const [settings, slides, featured, privacyPublished] = await Promise.all([
     getPublicSettings(),
     db().heroSlide.findMany({
       where: { active: true },
@@ -15,6 +16,7 @@ export default async function HomePage() {
       select: { id: true, imageUrl: true, mobileImageUrl: true, alt: true, linkUrl: true },
     }),
     featuredProducts(12),
+    isPrivacyPolicyPublished(),
   ]);
   // Sin destacados cargados, se muestran los más nuevos para que la home no quede vacía.
   const products = featured.length > 0 ? featured : (await listProducts({ sort: "nuevos", page: 1 })).products.slice(0, 12);
@@ -59,7 +61,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      <Newsletter />
+      <Newsletter privacyPublished={privacyPublished} />
     </>
   );
 }

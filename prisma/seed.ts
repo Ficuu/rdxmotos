@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client.ts";
+import { PRIVACY_TEMPLATE } from "./privacy-template.ts";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
@@ -27,6 +28,12 @@ async function main(): Promise<void> {
       update: {},
     });
   }
+
+  // La política de privacidad arranca con una plantilla sin publicar. Solo se carga si la página está vacía.
+  await db.page.updateMany({
+    where: { slug: "politica-de-privacidad", content: "" },
+    data: { content: PRIVACY_TEMPLATE, published: false },
+  });
 
   const username = process.env.ADMIN_SEED_USERNAME;
   const password = process.env.ADMIN_SEED_PASSWORD;

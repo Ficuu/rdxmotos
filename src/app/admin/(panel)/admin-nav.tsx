@@ -9,6 +9,7 @@ const GROUPS = [
     links: [
       { href: "/admin", label: "Resumen", exact: true },
       { href: "/admin/pedidos", label: "Pedidos" },
+      { href: "/admin/arrepentimientos", label: "Arrepentimientos" },
     ],
   },
   {

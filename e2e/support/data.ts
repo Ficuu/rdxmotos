@@ -22,7 +22,7 @@ export const ADMIN_LOCKOUT = { username: "bloqueo", password: "clave-e2e-segura-
 export const UPLOADS_DIR = path.resolve("e2e/.uploads");
 
 const TABLES = [
-  "shipment_events", "shipments", "payments", "order_status_history", "order_items", "orders",
+  "withdrawal_requests", "shipment_events", "shipments", "payments", "order_status_history", "order_items", "orders",
   "_product_tags", "_product_categories", "tags", "promotions", "product_variants", "product_images",
   "products", "brands", "categories", "hero_slides", "pages", "newsletter_subscribers",
   "store_settings", "admin_sessions", "admin_users",

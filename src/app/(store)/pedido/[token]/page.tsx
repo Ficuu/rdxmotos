@@ -128,6 +128,11 @@ export default async function OrderPage({ params }: { params: Params }) {
           <h2>Detalle</h2>
           <OrderSummary order={order} />
           <p className="field-hint">Realizado el {formatDateTime(order.createdAt)}</p>
+          {order.status !== "CANCELLED" && (
+            <p className="field-hint">
+              ¿Te arrepentiste? <Link href={`/arrepentimiento?pedido=${formatOrderNumber(order.number)}`}>Botón de arrepentimiento</Link>
+            </p>
+          )}
         </aside>
       </div>
     </div>
