@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "@/lib/auth/password";
 import { createSession, deleteSession, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { env } from "@/lib/env";
+import { env, sessionPolicy } from "@/lib/env";
 import { clientIp, limiter } from "@/lib/security/rate-limit";
 
 const loginSchema = z.object({
@@ -44,7 +44,7 @@ export async function loginAction(_prev: ActionState, formData: FormData): Promi
   if (!user || !valid) return fail("Usuario o contraseña incorrectos.");
 
   limiter("login-user").reset(userKey);
-  const { token, expiresAt } = await createSession(db(), user.id, env().SESSION_SECRET);
+  const { token, expiresAt } = await createSession(db(), user.id, env().SESSION_SECRET, sessionPolicy());
   await db().adminUser.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions(expiresAt));
   redirect(safeNext(next));

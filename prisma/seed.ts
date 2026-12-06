@@ -21,10 +21,11 @@ async function main(): Promise<void> {
     update: {},
   });
 
+  // Se crean sin publicar: no aparecen en la tienda hasta que el local cargue el texto y las publique.
   for (const page of POLICY_PAGES) {
     await db.page.upsert({
       where: { slug: page.slug },
-      create: { ...page, content: "" },
+      create: { ...page, content: "", published: false },
       update: {},
     });
   }

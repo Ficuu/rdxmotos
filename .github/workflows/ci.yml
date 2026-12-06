@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tipos, lint, tests y E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        # postgres:17.12-alpine, la misma que producción
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PG: postgresql://postgres:postgres@localhost:5432
+      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/rdx_test
+      DATABASE_URL_E2E: postgresql://postgres:postgres@localhost:5432/rdx_e2e
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - run: npm ci --no-fund
+      - name: Vulnerabilidades en dependencias de producción
+        run: npm audit --omit=dev --audit-level=high
+      - run: npm run check
+      - run: npm run lint
+      - name: Bases de prueba
+        run: |
+          for db in rdx_test rdx_e2e; do
+            psql "$PG/postgres" -c "CREATE DATABASE $db"
+            DATABASE_URL="$PG/$db" npx prisma migrate deploy
+          done
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-resultados
+          path: test-results/
+          retention-days: 7
+
+  docker:
+    name: Imagen de producción y despliegue local
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Variables de prueba (no son secretos reales)
+        run: |
+          cat > .env <<'ENV'
+          POSTGRES_USER=rdx
+          POSTGRES_PASSWORD=clave-solo-para-ci
+          POSTGRES_DB=rdx
+          DATABASE_URL=postgresql://rdx:clave-solo-para-ci@db:5432/rdx
+          APP_URL=https://localhost
+          SESSION_SECRET=ci-session-secret-solo-para-pruebas-0123456789
+          ADMIN_SEED_USERNAME=admin
+          ADMIN_SEED_PASSWORD=clave-solo-para-ci-123
+          DOMAIN=localhost
+          ACME_EMAIL=ci@example.com
+          ENV
+      - run: docker compose -f docker-compose.prod.yml up -d --build --wait
+      - run: INSECURE=1 deploy/smoke-test.sh https://localhost
+      - name: Backup
+        run: deploy/backup.sh ./backups && ls -l backups
+      - if: always()
+        run: docker compose -f docker-compose.prod.yml logs --tail 100
+      - if: always()
+        run: docker compose -f docker-compose.prod.yml down -v
