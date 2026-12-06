@@ -138,10 +138,11 @@ test.describe("checkout", () => {
     expect(Number((await sql<{ n: string }>("SELECT count(*) AS n FROM orders"))[0]!.n)).toBe(0);
   });
 
-  test("no hay campos de tarjeta ni scripts de pasarelas", async ({ page }) => {
+  test("no hay campos de tarjeta ni scripts de pasarelas", async ({ page, baseURL }) => {
     const external: string[] = [];
+    const origin = new URL(baseURL!).origin;
     page.on("request", (r) => {
-      if (!r.url().startsWith("http://localhost")) external.push(r.url());
+      if (new URL(r.url()).origin !== origin) external.push(r.url());
     });
     await setCart(page, [{ variantId: IDS.guantesM, quantity: 1 }]);
     await page.goto("/checkout");

@@ -1,5 +1,5 @@
 import { ADMIN, ADMIN_LOCKOUT } from "./support/data";
-import { expect, login, sql, test } from "./support/fixtures";
+import { expect, login, loginFormReady, sql, test } from "./support/fixtures";
 
 const COOKIE = "__Host-rdx_session";
 
@@ -16,6 +16,7 @@ test.describe("acceso al panel", () => {
 
   test("credenciales incorrectas dan un mensaje genérico", async ({ page }) => {
     await page.goto("/admin/login");
+    await loginFormReady(page);
     await page.getByLabel("Usuario").fill(ADMIN.username);
     await page.getByLabel("Contraseña").fill("incorrecta-123456");
     await page.getByRole("button", { name: "Ingresar" }).click();
@@ -28,6 +29,7 @@ test.describe("acceso al panel", () => {
 
   test("el login vuelve a la ruta pedida y la cookie es httpOnly, secure y sameSite", async ({ page, context }) => {
     await page.goto("/admin/pedidos");
+    await loginFormReady(page);
     await page.getByLabel("Usuario").fill(ADMIN.username);
     await page.getByLabel("Contraseña").fill(ADMIN.password);
     await page.getByRole("button", { name: "Ingresar" }).click();
@@ -43,6 +45,7 @@ test.describe("acceso al panel", () => {
 
   test("el parámetro next no permite redirigir fuera del panel", async ({ page, baseURL }) => {
     await page.goto("/admin/login?next=https://example.com/");
+    await loginFormReady(page);
     await page.getByLabel("Usuario").fill(ADMIN.username);
     await page.getByLabel("Contraseña").fill(ADMIN.password);
     await page.getByRole("button", { name: "Ingresar" }).click();
@@ -52,6 +55,7 @@ test.describe("acceso al panel", () => {
 
   test("tras 5 intentos fallidos el usuario se bloquea, aun con la clave correcta", async ({ page }) => {
     await page.goto("/admin/login");
+    await loginFormReady(page);
     for (let i = 0; i < 5; i++) {
       await page.getByLabel("Usuario").fill(ADMIN_LOCKOUT.username);
       await page.getByLabel("Contraseña").fill(`incorrecta-${i}-123456`);
@@ -67,6 +71,7 @@ test.describe("acceso al panel", () => {
 
   test("el bloqueo no se evita agregando IPs falsas en X-Forwarded-For", async ({ page, clientIp }) => {
     await page.goto("/admin/login");
+    await loginFormReady(page);
     for (let i = 0; i < 5; i++) {
       // Lo que manda el cliente queda a la izquierda; el proxy propio agrega la IP real al final.
       await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${i + 1}, ${clientIp}` });

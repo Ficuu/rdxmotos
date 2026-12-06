@@ -32,8 +32,17 @@ export async function setCart(page: Page, items: { variantId: string; quantity: 
   await page.evaluate((value) => localStorage.setItem("rdx-cart-v1", JSON.stringify(value)), items);
 }
 
+/**
+ * Espera a que el formulario de login esté hidratado: React enfoca el campo Usuario (autoFocus) al hidratar,
+ * y si eso pasa en medio de un fill, el texto termina en el campo equivocado.
+ */
+export async function loginFormReady(page: Page): Promise<void> {
+  await expect(page.getByLabel("Usuario")).toBeFocused();
+}
+
 export async function login(page: Page, user = ADMIN): Promise<void> {
   await page.goto("/admin/login");
+  await loginFormReady(page);
   await page.getByLabel("Usuario").fill(user.username);
   await page.getByLabel("Contraseña").fill(user.password);
   await page.getByRole("button", { name: "Ingresar" }).click();

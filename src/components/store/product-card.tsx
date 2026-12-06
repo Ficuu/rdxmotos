@@ -6,7 +6,9 @@ import type { ProductCardView } from "@/lib/store/catalog";
 
 const SIZES = "(max-width: 600px) 50vw, (max-width: 1000px) 33vw, 280px";
 
-export function ProductCard({ product, priority = false }: { product: ProductCardView; priority?: boolean }) {
+/** headingLevel: 2 si la grilla va directo bajo el h1 de la página (listados), 3 si va dentro de una sección con h2. */
+export function ProductCard({ product, priority = false, headingLevel = 3 }: { product: ProductCardView; priority?: boolean; headingLevel?: 2 | 3 }) {
+  const Name = headingLevel === 2 ? "h2" : "h3";
   return (
     <article className="product-card">
       <Link href={`/producto/${product.slug}`} className="product-card-link">
@@ -22,7 +24,7 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
         </div>
         <div className="product-card-body">
           {product.brand && <p className="product-card-brand">{product.brand}</p>}
-          <h3 className="product-card-name">{product.name}</h3>
+          <Name className="product-card-name">{product.name}</Name>
           <Price price={product.price} compareAt={product.compareAt} />
           {product.tags
             .filter((t) => t.type === "PROMO")
@@ -37,11 +39,19 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   );
 }
 
-export function ProductGrid({ products, priorityCount = 0 }: { products: ProductCardView[]; priorityCount?: number }) {
+export function ProductGrid({
+  products,
+  priorityCount = 0,
+  headingLevel = 3,
+}: {
+  products: ProductCardView[];
+  priorityCount?: number;
+  headingLevel?: 2 | 3;
+}) {
   return (
     <div className="product-grid">
       {products.map((p, i) => (
-        <ProductCard key={p.id} product={p} priority={i < priorityCount} />
+        <ProductCard key={p.id} product={p} priority={i < priorityCount} headingLevel={headingLevel} />
       ))}
     </div>
   );

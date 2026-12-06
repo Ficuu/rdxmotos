@@ -53,7 +53,7 @@ export async function Listing(props: ListingProps) {
         </nav>
       )}
       {result.products.length > 0 ? (
-        <ProductGrid products={result.products} priorityCount={4} />
+        <ProductGrid products={result.products} priorityCount={4} headingLevel={2} />
       ) : (
         <p className="empty-state">{props.emptyText}</p>
       )}

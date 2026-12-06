@@ -9,13 +9,21 @@ import type { StoreSettingsRow } from "@/lib/pricing/load";
 const html = (source: string) => renderToStaticMarkup(Markdown({ source })).replace(/^<div>|<\/div>$/g, "");
 
 describe("markdown", () => {
-  it("arma títulos, listas y párrafos; # baja a h2", () => {
+  it("arma títulos, listas y párrafos", () => {
     expect(parseBlocks("# Envíos\n\nTexto\nsegunda línea\n\n- uno\n- dos\n1. a")).toEqual([
       { kind: "heading", level: 2, text: "Envíos" },
       { kind: "paragraph", lines: ["Texto", "segunda línea"] },
       { kind: "list", ordered: false, items: ["uno", "dos"] },
       { kind: "list", ordered: true, items: ["a"] },
     ]);
+  });
+
+  it("el título más alto del texto pasa a h2 y el resto queda relativo, sin saltear niveles", () => {
+    const levels = (source: string) => parseBlocks(source).flatMap((b) => (b.kind === "heading" ? [b.level] : []));
+    expect(levels("## Quiénes somos\n\n### Detalle\n\n## Pagos")).toEqual([2, 3, 2]);
+    expect(levels("### Solo h3")).toEqual([2]);
+    expect(levels("# Uno\n## Dos\n### Tres")).toEqual([2, 3, 4]);
+    expect(levels("Sin títulos")).toEqual([]);
   });
 
   it("no deja pasar HTML crudo", () => {

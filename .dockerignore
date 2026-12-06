@@ -5,6 +5,7 @@ node_modules
 src/generated
 uploads
 e2e/.uploads
+e2e/.tls
 test-results
 playwright-report
 *.tsbuildinfo

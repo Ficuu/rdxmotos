@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   test:
-    name: Tipos, lint, tests y E2E
+    name: Tipos, lint, tests y E2E en Chromium
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -57,11 +57,59 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --trace off
+      - run: npx playwright test --trace off --project=chromium
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-resultados
+          name: e2e-resultados-chromium
+          path: test-results/
+          retention-days: 7
+
+  e2e-navegadores:
+    name: E2E en ${{ matrix.browser }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    services:
+      postgres:
+        # postgres:17.12-alpine, la misma que producción
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PG: postgresql://postgres:postgres@localhost:5432
+      DATABASE_URL_E2E: postgresql://postgres:postgres@localhost:5432/rdx_e2e
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22.23.5
+          cache: npm
+      - run: npm ci --no-fund
+      - name: Base de prueba
+        run: |
+          psql "$PG/postgres" -c "CREATE DATABASE rdx_e2e"
+          DATABASE_URL="$DATABASE_URL_E2E" npx prisma migrate deploy
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --trace off --project=${{ matrix.browser }}
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-resultados-${{ matrix.browser }}
           path: test-results/
           retention-days: 7
 
