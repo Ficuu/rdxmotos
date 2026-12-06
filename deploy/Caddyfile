@@ -1,0 +1,30 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# El panel sube hasta 5 imágenes de 5 MB por envío; el resto del sitio no necesita más de 1 MB.
+	@admin path /admin /admin/*
+	handle @admin {
+		request_body {
+			max_size 26MB
+		}
+		reverse_proxy app:3000
+	}
+
+	handle {
+		request_body {
+			max_size 1MB
+		}
+		reverse_proxy app:3000
+	}
+
+	header -Server
+
+	log {
+		output stdout
+		format json
+	}
+}
