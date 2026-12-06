@@ -73,6 +73,7 @@ test.describe("panel de pedidos", () => {
     const res = await page.goto(`/seguimiento/${token}`);
     expect(res?.status()).toBe(200);
     await expect(page.locator(".tracking-number")).toHaveText("TN000111222AR");
+    await expect(page.locator(".tracking-shipment")).toContainText("Sin seguimiento disponible por el momento.");
     await expect(page.locator(".step[aria-current=step]")).toContainText("Entregado");
   });
 
