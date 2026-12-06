@@ -12,7 +12,7 @@
   --color-border: #ecf0f1;
   --color-border-strong: #8c8f94; /* bordes de campos y controles: contraste 3,2:1 */
   --color-footer: #36393d;
-  --color-whatsapp: #4dc247;
+  --color-whatsapp: #15803d; /* verde oscuro: contraste 5:1 con texto blanco */
 
   /* Estados */
   --color-success: #1e7e34;

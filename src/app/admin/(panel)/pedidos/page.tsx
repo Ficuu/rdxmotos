@@ -26,11 +26,18 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   if (q) {
     const number = parseOrderNumber(q);
     const text = { contains: q, mode: "insensitive" as const };
+    // El teléfono se guarda como lo escribió el comprador: se compara solo por dígitos.
+    const digits = q.replace(/\D/g, "");
+    const byPhone =
+      digits.length >= 4
+        ? await db().$queryRaw<{ id: string }[]>`SELECT id FROM orders WHERE regexp_replace(customer_phone, '[^0-9]', '', 'g') LIKE ${`%${digits}%`}`
+        : [];
     where.OR = [
       ...(number !== null ? [{ number }] : []),
       { customerName: text },
       { customerEmail: text },
-      { customerPhone: { contains: q.replace(/\D/g, "") || q } },
+      { customerPhone: text },
+      ...(byPhone.length ? [{ id: { in: byPhone.map((o) => o.id) } }] : []),
       { shipment: { trackingNumber: { equals: q.toUpperCase() } } },
     ];
   }

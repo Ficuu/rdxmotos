@@ -54,7 +54,8 @@ export async function logoutAction(): Promise<void> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (token) await deleteSession(db(), token, env().SESSION_SECRET);
-  store.delete(SESSION_COOKIE);
+  // Con el prefijo __Host- el navegador solo acepta borrarla si se repiten Secure y Path.
+  store.set(SESSION_COOKIE, "", { ...sessionCookieOptions(new Date(0)), maxAge: 0 });
   redirect("/admin/login");
 }
 

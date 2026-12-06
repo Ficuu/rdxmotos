@@ -25,7 +25,7 @@
 
 .admin {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 240px minmax(0, 1fr);
   min-height: 100vh;
   background: var(--color-bg-muted);
 }
@@ -463,13 +463,13 @@ address {
 }
 @media (max-width: 1200px) {
   .admin-grid-wide {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 900px) {
   .admin {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .admin-sidebar {
     position: static;
@@ -486,6 +486,6 @@ address {
     padding: var(--space-4);
   }
   .admin-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

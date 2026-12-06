@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fromError, fromZodError, ok, type ActionState } from "@/lib/action-state";
+import { slugify } from "@/lib/admin/parse";
 import { pageSchema } from "@/lib/admin/schemas";
 import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
@@ -11,11 +12,10 @@ export async function savePageAction(id: string | null, _prev: ActionState, form
   await requireAdmin();
   const parsed = pageSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);
+  const data = { ...parsed.data, slug: parsed.data.slug ?? slugify(parsed.data.title) };
   let saved: { id: string; slug: string };
   try {
-    saved = id
-      ? await db().page.update({ where: { id }, data: parsed.data })
-      : await db().page.create({ data: parsed.data });
+    saved = id ? await db().page.update({ where: { id }, data }) : await db().page.create({ data });
   } catch (error) {
     return fromError(error);
   }

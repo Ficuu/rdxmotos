@@ -14,7 +14,7 @@ interface Props {
 }
 
 /** Texto, tipo y colores del tag con una vista previa en vivo. */
-export function TagFields({ label = "", type = "BADGE", bgColor = "#ff0000", textColor = "#ffffff" }: Props) {
+export function TagFields({ label = "", type = "BADGE", bgColor = "#cc0000", textColor = "#ffffff" }: Props) {
   const [values, setValues] = useState({ label, type, bgColor, textColor });
   const set = (key: keyof typeof values) => (e: { target: { value: string } }) => setValues((v) => ({ ...v, [key]: e.target.value }));
   const preview = { label: values.label || "Texto", bgColor: values.bgColor, textColor: values.textColor };
