@@ -9,7 +9,12 @@ const config = [
     files: ["src/app/admin/**"],
     rules: { "@next/next/no-img-element": "off" },
   },
-  { ignores: [".next/**", "out/**", "node_modules/**", "src/generated/**", "next-env.d.ts"] },
+  {
+    // Los fixtures de Playwright reciben una función `use` que no es un hook de React.
+    files: ["e2e/**"],
+    rules: { "react-hooks/rules-of-hooks": "off" },
+  },
+  { ignores: [".next/**", "out/**", "node_modules/**", "src/generated/**", "next-env.d.ts", "test-results/**", "playwright-report/**"] },
 ];
 
 export default config;
