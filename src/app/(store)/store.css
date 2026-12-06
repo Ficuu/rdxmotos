@@ -48,6 +48,28 @@
 .top-bar a:hover {
   text-decoration: underline;
 }
+.top-bar a.top-bar-withdrawal {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.top-bar-text:empty {
+  display: none;
+}
+.withdrawal-form {
+  margin-top: var(--space-4);
+}
+.withdrawal-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xl);
+  letter-spacing: 1px;
+}
+.privacy-note {
+  margin-top: var(--space-3);
+}
 
 .site-header {
   position: sticky;
@@ -287,6 +309,12 @@
     padding-top: var(--space-1);
     padding-bottom: var(--space-1);
     text-align: center;
+  }
+  .top-bar-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: var(--space-3);
+    white-space: normal;
   }
   .site-header {
     position: static;

@@ -5,6 +5,7 @@ import { formatDateTime } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { formatARS, toCents } from "@/lib/money";
 import { DELIVERY_SHORT_LABELS } from "@/lib/orders/labels";
+import { PRIVACY_SLUG } from "@/lib/store/pages";
 import { formatOrderNumber, ORDER_STATUS_LABELS, type OrderStatus } from "@/lib/orders/state-machine";
 import { Empty, PageHeader, StatusBadge } from "./_components/ui";
 
@@ -38,17 +39,25 @@ function loadDashboard(now: Date) {
       take: 10,
       include: { product: { select: { id: true, name: true } } },
     }),
+    db().withdrawalRequest.count({ where: { status: "RECEIVED" } }),
+    db().page.findUnique({ where: { slug: PRIVACY_SLUG }, select: { id: true, published: true } }),
   ]);
 }
 
 export default async function DashboardPage() {
   await requireAdmin();
-  const [counts, recent, sales, lowStock] = await loadDashboard(new Date());
+  const [counts, recent, sales, lowStock, openWithdrawals, privacyPage] = await loadDashboard(new Date());
   const countBy = new Map(counts.map((c) => [c.status, c._count._all]));
 
   return (
     <>
       <PageHeader title="Resumen" />
+      {!privacyPage?.published && (
+        <div className="alert alert-warning">
+          La política de privacidad no está publicada. Completá los datos marcados y publicala desde{" "}
+          <Link href={privacyPage ? `/admin/paginas/${privacyPage.id}` : "/admin/paginas/nueva"}>Páginas</Link>.
+        </div>
+      )}
       <div className="stats">
         {TODO.map(({ status, hint }) => (
           <Link key={status} className="stat card" href={`/admin/pedidos?estado=${status}`}>
@@ -57,6 +66,11 @@ export default async function DashboardPage() {
             <small className="muted">{hint}</small>
           </Link>
         ))}
+        <Link className="stat card" href="/admin/arrepentimientos?estado=RECEIVED">
+          <span>Arrepentimientos</span>
+          <strong>{openWithdrawals}</strong>
+          <small className="muted">Sin resolver</small>
+        </Link>
         <div className="stat card">
           <span>Vendido en 30 días</span>
           <strong>{formatARS(toCents(sales._sum.total ?? 0))}</strong>

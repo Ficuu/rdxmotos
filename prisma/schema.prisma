@@ -61,9 +61,10 @@ model AdminUser {
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
 
-  sessions      AdminSession[]
-  statusChanges OrderStatusHistory[]
-  payments      Payment[]
+  sessions            AdminSession[]
+  statusChanges       OrderStatusHistory[]
+  payments            Payment[]
+  resolvedWithdrawals WithdrawalRequest[]
 
   @@map("admin_users")
 }
@@ -173,6 +174,41 @@ model NewsletterSubscriber {
   unsubscribedAt DateTime? @map("unsubscribed_at")
 
   @@map("newsletter_subscribers")
+}
+
+// ─────────────────────── Arrepentimiento ───────────────────────
+
+enum WithdrawalStatus {
+  RECEIVED
+  RESOLVED
+}
+
+/// Solicitud hecha con el botón de arrepentimiento. Se registra siempre, aunque no se encuentre el pedido.
+model WithdrawalRequest {
+  id               String           @id @default(cuid())
+  /// Código que se le informa al comprador al enviar la solicitud (ARR-XXXXXXXX).
+  code             String           @unique
+  /// Pedido encontrado con el número y el email que cargó el comprador.
+  orderId          String?          @map("order_id")
+  /// Número de pedido tal como lo escribió el comprador.
+  orderNumberInput String?          @map("order_number_input")
+  customerName     String           @map("customer_name")
+  customerEmail    String           @map("customer_email")
+  customerPhone    String?          @map("customer_phone")
+  comment          String?
+  status           WithdrawalStatus @default(RECEIVED)
+  resolutionNote   String?          @map("resolution_note")
+  resolvedAt       DateTime?        @map("resolved_at")
+  resolvedById     String?          @map("resolved_by_id")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  order      Order?     @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  resolvedBy AdminUser? @relation(fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([orderId])
+  @@map("withdrawal_requests")
 }
 
 // ─────────────────────────── Catálogo ───────────────────────────
@@ -372,10 +408,11 @@ model Order {
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
-  items         OrderItem[]
-  statusHistory OrderStatusHistory[]
-  payments      Payment[]
-  shipment      Shipment?
+  items              OrderItem[]
+  statusHistory      OrderStatusHistory[]
+  payments           Payment[]
+  shipment           Shipment?
+  withdrawalRequests WithdrawalRequest[]
 
   @@index([status, createdAt])
   @@index([status, expiresAt])

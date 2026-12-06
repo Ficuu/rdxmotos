@@ -24,6 +24,9 @@ export function Footer({ settings, pages }: { settings: PublicSettings; pages: {
             <li>
               <Link href="/contacto">Contacto</Link>
             </li>
+            <li>
+              <Link href="/arrepentimiento">Botón de arrepentimiento</Link>
+            </li>
             {pages.map((p) => (
               <li key={p.slug}>
                 <Link href={`/paginas/${p.slug}`}>{p.title}</Link>

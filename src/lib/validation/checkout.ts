@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { PROVINCE_CODES } from "@/lib/provinces";
 
-const text = (min: number, max: number) =>
+export const text = (min: number, max: number) =>
   z
     .string({ error: "Completá este campo" })
     .trim()
     .min(min, min <= 1 ? "Completá este campo" : `Tiene que tener al menos ${min} caracteres`)
     .max(max, `Hasta ${max} caracteres`);
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z
     .string()
     .trim()

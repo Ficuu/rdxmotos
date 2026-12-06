@@ -11,6 +11,7 @@ import { OrderError } from "@/lib/orders/errors";
 import { parseOrderNumber } from "@/lib/orders/state-machine";
 import { clientIp, limiter } from "@/lib/security/rate-limit";
 import { checkoutItemSchema, checkoutSchema } from "@/lib/validation/checkout";
+import { createWithdrawalRequest, withdrawalSchema } from "@/lib/withdrawal/withdrawal";
 
 async function ip(): Promise<string> {
   return clientIp(await headers());
@@ -110,4 +111,26 @@ export async function findOrderAction(_prev: ActionState, formData: FormData): P
       : await db().order.findFirst({ where: { number, customerEmail: parsed.data.email.toLowerCase() }, select: { publicToken: true } });
   if (!order) return fail("No encontramos un pedido con ese número y ese email.");
   redirect(`/seguimiento/${order.publicToken}`);
+}
+
+/** Botón de arrepentimiento: registra la solicitud y muestra el código en el momento. */
+export async function withdrawalAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const field = (name: string) => String(formData.get(name) ?? "");
+  const parsed = withdrawalSchema.safeParse({
+    name: field("name"),
+    email: field("email").trim(),
+    phone: field("phone"),
+    orderNumber: field("orderNumber"),
+    comment: field("comment"),
+  });
+  if (!parsed.success) return fromZodError(parsed.error, "Revisá los datos marcados.");
+  if (!limiter("withdrawal-ip").hit(await ip()).allowed) return fail("Demasiadas solicitudes seguidas. Probá en unos minutos o escribinos por WhatsApp.");
+  let code: string;
+  try {
+    ({ code } = await createWithdrawalRequest(db(), parsed.data));
+  } catch (error) {
+    console.error(error);
+    return fail("No pudimos registrar la solicitud. Volvé a intentar o escribinos por WhatsApp.");
+  }
+  redirect(`/arrepentimiento/${code}`);
 }

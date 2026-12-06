@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, IDS, login, placeOrder, setCart, sql, test, waitForQuote } from "./support/fixtures";
 
-const STORE_PAGES = ["/", "/productos", "/productos/cascos", "/producto/casco-halcon-rh5", "/buscar?q=casco", "/seguimiento", "/contacto", "/paginas/politicas-de-envio"];
+const STORE_PAGES = ["/", "/productos", "/productos/cascos", "/producto/casco-halcon-rh5", "/buscar?q=casco", "/seguimiento", "/contacto", "/paginas/politicas-de-envio", "/arrepentimiento"];
 
 // @axe-core/playwright trae sus propios tipos de playwright-core; la página es la misma en ejecución.
 type AxePage = ConstructorParameters<typeof AxeBuilder>[0]["page"];
@@ -63,6 +63,7 @@ test.describe("accesibilidad", () => {
       "/admin/promociones",
       "/admin/configuracion",
       "/admin/suscriptores",
+      "/admin/arrepentimientos",
     ]) {
       await page.goto(path);
       const v = await seriousViolations(page);
@@ -119,6 +120,7 @@ test.describe("responsive", () => {
       await check("checkout", "/checkout", () => waitForQuote(page));
       await check("pedido", `/pedido/${token}`);
       await check("seguimiento", `/seguimiento/${token}`);
+      await check("arrepentimiento", "/arrepentimiento");
       await login(page);
       await check("panel-pedidos", "/admin/pedidos");
       await check("panel-pedido", `/admin/pedidos/${orderId}`);
