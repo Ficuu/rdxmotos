@@ -8,8 +8,7 @@ const COOKIE = process.env.NODE_ENV === "production" ? "__Host-rdx_session" : "r
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  if (pathname === "/admin/login") return NextResponse.next();
-  if (!request.cookies.has(COOKIE)) {
+  if (pathname !== "/admin/login" && !request.cookies.has(COOKIE)) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     url.search = "";

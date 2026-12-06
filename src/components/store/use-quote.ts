@@ -29,6 +29,8 @@ export function useQuote(items: CartItem[], delivery: Delivery, paymentMethod: P
   const [loading, setLoading] = useState(false);
   const [notices, setNotices] = useState<string[]>([]);
   const [nonce, setNonce] = useState(0);
+  // Para qué combinación de carrito, entrega y pago es la cotización (o el error) que se muestra.
+  const [settled, setSettled] = useState<{ key: string; paymentMethod: Payment } | null>(null);
   const request = useRef(0);
   const key = JSON.stringify([items, delivery, paymentMethod, nonce]);
 
@@ -44,6 +46,7 @@ export function useQuote(items: CartItem[], delivery: Delivery, paymentMethod: P
       const res = await quoteCartAction({ items, delivery, paymentMethod }).catch(() => ({ ok: false as const, message: "No pudimos actualizar el carrito. Revisá tu conexión." }));
       if (id !== request.current) return; // llegó una respuesta vieja
       setLoading(false);
+      setSettled({ key, paymentMethod });
       if (!res.ok) {
         setError(res.message);
         return;
@@ -72,5 +75,12 @@ export function useQuote(items: CartItem[], delivery: Delivery, paymentMethod: P
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  return { quote: items.length ? quote : null, error, loading, notices, dismissNotices: () => setNotices([]), refresh: () => setNonce((n) => n + 1) };
+  // Mientras corre la espera previa a cotizar, lo que se muestra corresponde a la selección anterior.
+  const stale = items.length > 0 && settled?.key !== key;
+  return {
+    quote: items.length ? quote : null,
+    quotedPaymentMethod: settled?.paymentMethod ?? paymentMethod,
+    error,
+    loading: loading || stale,
+    notices, dismissNotices: () => setNotices([]), refresh: () => setNonce((n) => n + 1) };
 }

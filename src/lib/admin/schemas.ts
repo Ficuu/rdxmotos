@@ -146,7 +146,7 @@ export const slideSchema = z.object({
 
 export const pageSchema = z.object({
   title: requiredString(2, 120),
-  slug: slugField,
+  slug: optionalSlug,
   content: z.string().max(100_000),
   published: checkbox,
 });

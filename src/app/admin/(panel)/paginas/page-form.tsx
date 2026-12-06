@@ -14,7 +14,7 @@ export function PageForm({ page }: { page?: PageValues }) {
   return (
     <ActionForm action={savePageAction.bind(null, page?.id ?? null)}>
       <TextField label="Título" name="title" defaultValue={page?.title} required maxLength={120} />
-      <TextField label="Slug (URL)" name="slug" defaultValue={page?.slug} required hint="La página queda en /paginas/<slug>. Ej.: como-comprar" />
+      <TextField label="Slug (URL)" name="slug" defaultValue={page?.slug} hint="La página queda en /paginas/<slug>. Se arma solo con el título si lo dejás vacío." />
       <TextAreaField
         label="Contenido"
         name="content"

@@ -39,7 +39,7 @@ export function CheckoutForm({ shippingCost, pickup, cashEnabled, transferDiscou
   const [state, setState] = useState<ActionState>(null);
   const [pending, startTransition] = useTransition();
   const [placed, setPlaced] = useState(false);
-  const { quote, error: quoteError, loading, notices, refresh } = useQuote(placed ? [] : items, delivery, payment);
+  const { quote, quotedPaymentMethod, error: quoteError, loading, notices, refresh } = useQuote(placed ? [] : items, delivery, payment);
 
   // Efectivo solo con retiro en el local: elegirlo fija la entrega.
   const cashSelected = payment === "CASH";
@@ -261,7 +261,7 @@ export function CheckoutForm({ shippingCost, pickup, cashEnabled, transferDiscou
                   </li>
                 ))}
               </ul>
-              <CartSummary quote={quote} shipping paymentLabel={PAYMENT_LABELS[payment]} />
+              <CartSummary quote={quote} shipping paymentLabel={PAYMENT_LABELS[quotedPaymentMethod ?? payment]} />
             </>
           )}
           <button type="submit" className="btn btn-primary btn-block" disabled={pending || loading || !quote} aria-busy={pending}>
