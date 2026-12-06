@@ -648,7 +648,7 @@ async function loadOrders(db: PrismaClient, now: Date): Promise<{ orders: number
   await transitionOrder(db, shipped.id, "PREPARING", { now: at(4 * DAY) });
   await dispatchManually(db, shipped.id, "DEMO000000001AR", { now: at(3 * DAY) });
 
-  // 4. Cancelado por falta de pago (devuelve el stock).
+  // 4. Cancelado por falta de pago (no cambia el stock: se descuenta recién al confirmar el pago).
   const cancelled = await place(
     {
       customer: { name: "Federico Castro", email: "federico.castro@example.com", phone: "351 555-0108" },
