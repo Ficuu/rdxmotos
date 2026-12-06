@@ -2,7 +2,7 @@ node_modules/
 .next/
 out/
 src/generated/
-uploads/
+/uploads/
 .env
 .env.*
 !.env.example
