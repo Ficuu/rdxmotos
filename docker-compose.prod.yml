@@ -50,6 +50,27 @@ services:
     <<: *hardening
     logging: *logging
 
+  # Datos de demostración para probar el stack en local. No arranca con `up`: se corre a mano con
+  # `docker compose -f docker-compose.prod.yml --profile demo run --rm demo`. Solo carga sobre una base sin productos ni pedidos.
+  demo:
+    profiles: [demo]
+    build:
+      context: .
+      target: demo
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      UPLOADS_DIR: /app/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - uploads:/app/uploads
+    networks: [backend]
+    restart: "no"
+    <<: *hardening
+    logging: *logging
+
   app:
     build:
       context: .
