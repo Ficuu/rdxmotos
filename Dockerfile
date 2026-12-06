@@ -3,6 +3,7 @@
 # Targets:
 #   runner (por defecto): la app.
 #   tools: migraciones y seed (`prisma migrate deploy` y `prisma db seed`), se corre una vez por despliegue.
+#   demo: carga datos de demostración en una base vacía (solo para probar; ver el perfil "demo" del compose).
 
 # node:22.23.5-alpine
 ARG NODE_IMAGE=node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
@@ -23,6 +24,15 @@ FROM deps AS tools
 ENV NODE_ENV=production
 USER node
 CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed"]
+
+FROM deps AS demo
+ENV NODE_ENV=production \
+    UPLOADS_DIR=/app/uploads
+COPY tsconfig.json ./
+COPY src ./src
+RUN mkdir -p /app/uploads && chown node:node /app/uploads
+USER node
+CMD ["npx", "tsx", "prisma/demo.ts"]
 
 FROM ${NODE_IMAGE} AS runner
 WORKDIR /app

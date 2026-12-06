@@ -18,6 +18,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
+    "db:demo": "tsx prisma/demo.ts",
     "postinstall": "prisma generate",
     "test:e2e": "playwright test"
   },
