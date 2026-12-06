@@ -56,8 +56,14 @@ describe("SlidingWindowLimiter", () => {
 });
 
 describe("clientIp", () => {
-  it("toma la primera IP de X-Forwarded-For", () => {
-    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }))).toBe("203.0.113.7");
+  it("toma la IP que agregó el proxy propio, no las que manda el cliente", () => {
+    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.7" }), 1)).toBe("203.0.113.7");
+    // El cliente agrega una IP falsa adelante: con un proxy propio, cuenta la de la derecha.
+    expect(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 203.0.113.7" }), 1)).toBe("203.0.113.7");
+    // Con una CDN delante de Caddy (dos saltos), la penúltima.
+    expect(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 203.0.113.7, 198.51.100.9" }), 2)).toBe("203.0.113.7");
+    // Más saltos que entradas: la primera disponible.
+    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.7" }), 3)).toBe("203.0.113.7");
   });
   it("usa X-Real-IP o 'unknown' si no hay cabecera", () => {
     expect(clientIp(new Headers({ "x-real-ip": "198.51.100.2" }))).toBe("198.51.100.2");

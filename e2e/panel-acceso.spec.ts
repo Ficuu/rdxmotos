@@ -65,6 +65,23 @@ test.describe("acceso al panel", () => {
     await expect(page).toHaveURL(/\/admin\/login/);
   });
 
+  test("el bloqueo no se evita agregando IPs falsas en X-Forwarded-For", async ({ page, clientIp }) => {
+    await page.goto("/admin/login");
+    for (let i = 0; i < 5; i++) {
+      // Lo que manda el cliente queda a la izquierda; el proxy propio agrega la IP real al final.
+      await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${i + 1}, ${clientIp}` });
+      await page.getByLabel("Usuario").fill(ADMIN_LOCKOUT.username);
+      await page.getByLabel("Contraseña").fill(`incorrecta-${i}-123456`);
+      await page.getByRole("button", { name: "Ingresar" }).click();
+      await expect(page.locator(".alert[role=alert]")).toHaveText("Usuario o contraseña incorrectos.");
+    }
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.99, ${clientIp}` });
+    await page.getByLabel("Usuario").fill(ADMIN_LOCKOUT.username);
+    await page.getByLabel("Contraseña").fill(ADMIN_LOCKOUT.password);
+    await page.getByRole("button", { name: "Ingresar" }).click();
+    await expect(page.locator(".alert[role=alert]")).toHaveText(/^Demasiados intentos\./);
+  });
+
   test("después del logout, la cookie anterior no da acceso", async ({ page, browser, baseURL }) => {
     await login(page);
     const cookie = (await page.context().cookies()).find((c) => c.name === COOKIE)!;

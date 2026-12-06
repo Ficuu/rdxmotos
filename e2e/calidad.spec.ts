@@ -143,6 +143,7 @@ test.describe("seguridad", () => {
       expect(h["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
       expect(h["permissions-policy"], path).toContain("payment=()");
       expect(h["x-powered-by"], path).toBeUndefined();
+      expect(h["strict-transport-security"], path).toBe("max-age=31536000");
     }
     const admin = await request.get("/admin/login");
     expect(admin.headers()["x-robots-tag"]).toBe("noindex, nofollow");

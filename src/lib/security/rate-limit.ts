@@ -59,10 +59,24 @@ export class SlidingWindowLimiter {
   }
 }
 
-/** IP del cliente. La app solo es accesible a través de Caddy, que agrega X-Forwarded-For. */
-export function clientIp(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0]!.trim();
+/** Cantidad de proxies propios delante de la app (Caddy = 1). Ver TRUSTED_PROXY_HOPS en .env.example. */
+function proxyHops(): number {
+  const hops = Number(process.env.TRUSTED_PROXY_HOPS ?? 1);
+  return Number.isInteger(hops) && hops >= 1 && hops <= 5 ? hops : 1;
+}
+
+/**
+ * IP del cliente. La app solo es accesible a través de Caddy, que agrega X-Forwarded-For.
+ * Se cuenta desde la derecha: las entradas de la izquierda las puede inventar el cliente,
+ * la que agrega el último proxy propio no.
+ */
+export function clientIp(headers: Headers, hops: number = proxyHops()): string {
+  const forwarded = headers
+    .get("x-forwarded-for")
+    ?.split(",")
+    .map((ip) => ip.trim())
+    .filter(Boolean);
+  if (forwarded?.length) return forwarded[Math.max(forwarded.length - hops, 0)]!;
   return headers.get("x-real-ip") ?? "unknown";
 }
 
