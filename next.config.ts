@@ -29,6 +29,8 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // `next dev` no genera AGENTS.md en la raíz del repo.
+  agentRules: false,
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-pg", "pg"],
   images: {
     // Solo imágenes propias: las subidas desde el panel (nombres aleatorios e inmutables) y la marca.
@@ -40,6 +42,7 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 31_536_000,
   },
   experimental: {
+    agentUpgrade: false,
     // Subida de imágenes desde el panel: hasta 5 archivos de 5 MB por envío.
     serverActions: { bodySizeLimit: "26mb" },
     proxyClientMaxBodySize: "26mb",
