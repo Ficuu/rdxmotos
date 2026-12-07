@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
@@ -21,7 +22,10 @@ const montserrat = localFont({
   display: "swap",
 });
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Todas las páginas se generan en cada pedido: la Content Security Policy usa un nonce distinto cada vez
+  // (src/proxy.ts) y Next solo puede agregarlo a sus scripts al generar la página.
+  await connection();
   return (
     <html lang="es-AR" className={montserrat.variable}>
       <body>{children}</body>

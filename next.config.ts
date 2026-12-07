@@ -1,23 +1,9 @@
 import type { NextConfig } from "next";
+import { NON_PAGE_CSP } from "./src/lib/security/csp";
 
 const isDev = process.env.NODE_ENV !== "production";
 
-// Next necesita scripts y estilos inline para hidratar la página.
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-].join("; ");
-
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -48,7 +34,11 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: "26mb",
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Las páginas reciben su CSP con nonce en src/proxy.ts; lo que no es página no carga nada.
+      ...["/api/:path*", "/uploads/:path*"].map((source) => ({ source, headers: [{ key: "Content-Security-Policy", value: NON_PAGE_CSP }] })),
+    ];
   },
 };
 

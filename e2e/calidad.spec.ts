@@ -138,6 +138,7 @@ test.describe("seguridad", () => {
       expect(h["content-security-policy"], path).toContain("frame-ancestors 'none'");
       expect(h["content-security-policy"], path).toContain("object-src 'none'");
       expect(h["content-security-policy"], path).not.toContain("unsafe-eval");
+      expect(h["content-security-policy"], path).not.toMatch(/script-src[^;]*unsafe-inline/);
       expect(h["x-frame-options"], path).toBe("DENY");
       expect(h["x-content-type-options"], path).toBe("nosniff");
       expect(h["referrer-policy"], path).toBe("strict-origin-when-cross-origin");
@@ -145,9 +146,50 @@ test.describe("seguridad", () => {
       expect(h["x-powered-by"], path).toBeUndefined();
       expect(h["strict-transport-security"], path).toBe("max-age=31536000");
     }
+    // Cada página tiene su propio nonce.
+    const nonce = async () => /'nonce-([^']+)'/.exec((await request.get("/")).headers()["content-security-policy"] ?? "")?.[1];
+    const first = await nonce();
+    expect(first).toBeTruthy();
+    expect(await nonce()).not.toBe(first);
     const admin = await request.get("/admin/login");
     expect(admin.headers()["x-robots-tag"]).toBe("noindex, nofollow");
     expect(admin.headers()["cache-control"]).toContain("no-store");
+  });
+
+  test("la política de contenido no bloquea nada de la tienda ni del panel", async ({ page }) => {
+    const violations: string[] = [];
+    await page.addInitScript(() => {
+      document.addEventListener("securitypolicyviolation", (e) => {
+        (window as unknown as { __csp: string[] }).__csp ??= [];
+        (window as unknown as { __csp: string[] }).__csp.push(`${e.violatedDirective} ${e.blockedURI}`);
+      });
+    });
+    page.on("console", (msg) => {
+      if (/content security policy|content-security-policy|refused to (load|execute|apply)/i.test(msg.text())) violations.push(msg.text());
+    });
+    const collect = async (label: string) => {
+      await page.waitForLoadState("networkidle");
+      const found = await page.evaluate(() => (window as unknown as { __csp?: string[] }).__csp ?? []);
+      violations.push(...found.map((v) => `${label}: ${v}`));
+    };
+    for (const path of ["/", "/productos/cascos", "/producto/casco-halcon-rh5", "/buscar?q=casco", "/arrepentimiento"]) {
+      await page.goto(path);
+      await collect(path);
+    }
+    await setCart(page, [{ variantId: IDS.guantesM, quantity: 1 }]);
+    await page.goto("/checkout");
+    await waitForQuote(page);
+    await collect("/checkout");
+    const { token } = await placeOrder(page);
+    await collect(`/pedido/${token}`);
+    await page.goto(`/seguimiento/${token}`);
+    await collect("/seguimiento");
+    await login(page);
+    for (const path of ["/admin/pedidos", "/admin/productos", "/admin/configuracion"]) {
+      await page.goto(path);
+      await collect(path);
+    }
+    expect(violations).toEqual([]);
   });
 
   test("robots.txt y noindex en páginas privadas", async ({ page, request }) => {
