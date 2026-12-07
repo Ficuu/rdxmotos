@@ -1,0 +1,12 @@
+﻿Identificador de URL;Nombre;Categorías;Nombre de propiedad 1;Valor de propiedad 1;Nombre de propiedad 2;Valor de propiedad 2;Nombre de propiedad 3;Valor de propiedad 3;Precio;Precio promocional;Peso (kg);Alto (cm);Ancho (cm);Profundidad (cm);Stock;SKU;Código de barras;Mostrar en tienda;Envío sin cargo;Descripción;Tags;Título para SEO;Descripción para SEO;Marca;Producto Físico;MPN (Número de pieza del fabricante);Sexo;Rango de edad;Costo
+casco-halcon-rh5-2x1;CASCO HALCÓN RH5 2X1;Cascos > Integrales, Ofertas;Color;Negro;Talle;M;;;179980.00;89990.00;1,5;25;30;35,4;3;RH5-NM;;SI;SI;"<p><strong>PROMOCIÓN 2X1</strong></p><p>Elegí el color y el talle de cada uno.&nbsp;</p><ul><li>Calota de ABS</li><li>Visor &quot;antirrayas&quot;</li></ul><p><img src=""https://cdn.example.com/x.jpg""></p>
+<h2>Talles</h2><p>Consultá la <a href=""https://example.com/talles"">tabla de talles</a>.</p>";casco, 2x1;;;Halcón;;;;;
+casco-halcon-rh5-2x1;;;;Negro;;L;;;179980.00;89990.00;;;;;0;RH5-NL;;;;;;;;;;;;;
+casco-halcon-rh5-2x1;;;;Rojo;;L;;;179980.00;89990.00;;;;;1;RH5-RL;;;;;;;;;;;;;
+guantes-touring;Guantes Touring;Indumentaria > Guantes;Talle;M;;;;;25000.00;;;;;;;GT-M;;SI;;"Guantes de cuero.
+Con protecciones.";;;;LS2;;;;;
+guantes-touring;;;Talle;XL;;;;;27000.00;;;;;;;GT-XL;;;;;;;;;;;;;
+Campera Viento;Campera Viento;Indumentaria > Camperas > Verano;;;;;;;$ 120.000,50;;;;;;2;;;NO;;;;;;LS2;;;;;
+sin-precio;Producto roto;Cascos;;;;;;;consultar;;;;;;1;;;;;;;;;;;;;;
+;Sin identificador;;;;;;;;100;;;;;;1;;;;;;;;;;;;;;
+cubre-calzado;Cubre calzado;Indumentaria;Material;PVC;;;;;9000;9500;;;;;abc;;;;;;;;;;;;;;

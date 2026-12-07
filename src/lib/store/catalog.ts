@@ -150,6 +150,12 @@ export async function featuredProducts(limit = 12, now = new Date()): Promise<Pr
   return rows.map((r) => toCard(r, now));
 }
 
+/** true si hay un producto activo con ese slug (para redirigir las URLs de producto de la tienda anterior). */
+export async function isActiveProductSlug(slug: string): Promise<boolean> {
+  if (!isSlug(slug)) return false;
+  return (await db().product.count({ where: { slug, active: true } })) > 0;
+}
+
 export const getProductBySlug = cache(async (slug: string) => {
   if (!isSlug(slug)) return null;
   const p = await db().product.findFirst({

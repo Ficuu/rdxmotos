@@ -71,6 +71,29 @@ services:
     <<: *hardening
     logging: *logging
 
+  # Importación del catálogo desde la planilla de Tiendanube. No arranca con `up`: se corre a mano, primero sin
+  # --aplicar para ver el reporte. La planilla y las fotos van en ./importacion (solo lectura dentro del contenedor):
+  #   docker compose -f docker-compose.prod.yml --profile importar run --rm importar /importacion/productos.csv --imagenes /importacion/fotos
+  importar:
+    profiles: [importar]
+    build:
+      context: .
+      target: importar
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      UPLOADS_DIR: /app/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - uploads:/app/uploads
+      - ./importacion:/importacion:ro
+    networks: [backend]
+    restart: "no"
+    <<: *hardening
+    logging: *logging
+
   app:
     build:
       context: .
