@@ -7,6 +7,7 @@ import { toCents, type Cents } from "@/lib/money";
 import { loadSettings } from "@/lib/pricing/load";
 import { toPublicSettings } from "@/lib/store/settings";
 import { visibleTags } from "@/lib/store/tags";
+import { isSlug } from "@/lib/validation/params";
 
 export const PAGE_SIZE = 24;
 
@@ -129,7 +130,7 @@ export async function listProducts(filters: ListFilters, now = new Date()) {
   const where: Prisma.ProductWhereInput = {
     active: true,
     ...(filters.categoryIds && { categories: { some: { id: { in: filters.categoryIds } } } }),
-    ...(filters.brandSlug && { brand: { slug: filters.brandSlug, active: true } }),
+    ...(isSlug(filters.brandSlug) && { brand: { slug: filters.brandSlug, active: true } }),
     ...(filters.q && searchWhere(filters.q)),
   };
   const [rows, total] = await Promise.all([
@@ -150,6 +151,7 @@ export async function featuredProducts(limit = 12, now = new Date()): Promise<Pr
 }
 
 export const getProductBySlug = cache(async (slug: string) => {
+  if (!isSlug(slug)) return null;
   const p = await db().product.findFirst({
     where: { slug, active: true },
     include: {

@@ -27,7 +27,7 @@ export default async function SettingsPage() {
         <section className="card">
           <h2>Tienda</h2>
           <TextField label="Nombre de la tienda" name="storeName" defaultValue={s?.storeName || "RDX Motos"} required />
-          <TextField label="Texto de la barra superior" name="promoBarText" defaultValue={v(s?.promoBarText)} hint='Ej.: "3 cuotas sin interés · Envío gratis en compras desde $150.000". Vacío: no se muestra.' />
+          <TextField label="Texto de la barra superior" name="promoBarText" defaultValue={v(s?.promoBarText)} hint='Ej.: "Envío gratis en compras desde $150.000 · 10% OFF pagando por transferencia". No anuncies medios de pago que la tienda no acepta, como tarjetas o cuotas. Vacío: no se muestra.' />
           <div className="form-row">
             <TextField label="Teléfono" name="phone" defaultValue={v(s?.phone)} />
             <TextField label="WhatsApp" name="whatsapp" inputMode="numeric" defaultValue={v(s?.whatsapp)} hint="Con código de país y área, sin + ni espacios. Ej.: 5493511234567" />

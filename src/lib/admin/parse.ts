@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { toCents, type Cents } from "@/lib/money";
+import { SLUG_RE } from "@/lib/validation/params";
 
 /**
  * Monto escrito por una persona en Argentina → centavos.
@@ -38,6 +39,23 @@ const emptyToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === 
 /** Texto opcional: "" → undefined. */
 export const optionalString = (max: number) =>
   z.preprocess(emptyToUndefined, z.string().trim().max(max).optional());
+
+/** Id de un registro (cuid u otro id propio): letras, números, guion y guion bajo. */
+export const idField = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/, "Id inválido");
+export const optionalIdField = z.preprocess(emptyToUndefined, idField.optional());
+
+/**
+ * Valida un id que llega a una server action (por ejemplo, ligado con `.bind`). Aunque en el código sea un
+ * string, el navegador puede mandar cualquier cosa: si no es un id, corta antes de llegar a la base.
+ */
+export function assertId(value: unknown): asserts value is string {
+  if (!idField.safeParse(value).success) throw new Error("Id inválido");
+}
+
+/** Valida el id de una URL del panel. */
+export function isId(value: unknown): value is string {
+  return idField.safeParse(value).success;
+}
 
 export const requiredString = (min: number, max: number, message = "Obligatorio") =>
   z.string({ error: message }).trim().min(min, message).max(max);
@@ -79,7 +97,7 @@ export const slugField = z
   .string()
   .trim()
   .max(80)
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Solo minúsculas, números y guiones");
+  .regex(SLUG_RE, "Solo minúsculas, números y guiones");
 
 /** Link interno ("/productos") o externo con https. */
 export const linkField = z.preprocess(

@@ -39,13 +39,6 @@ export const TruckIcon = (p: IconProps) => (
   </Svg>
 );
 
-export const CardIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <rect x="2" y="5" width="20" height="14" rx="2" />
-    <path d="M2 10h20M6 15h4" />
-  </Svg>
-);
-
 export const ShieldIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M12 2 4 5v6c0 5 3.4 9.5 8 11 4.6-1.5 8-6 8-11V5z" />
@@ -69,7 +62,15 @@ export const CheckIcon = (p: IconProps) => (
   </Svg>
 );
 
-export const BENEFIT_ICONS = [TruckIcon, CardIcon, ShieldIcon];
+/** Banco: para el pago por transferencia (no se usa una tarjeta: la tienda no las acepta). */
+export const BankIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 10 12 4l9 6" />
+    <path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" />
+  </Svg>
+);
+
+export const BENEFIT_ICONS = [TruckIcon, BankIcon, ShieldIcon];
 
 /** Logo de WhatsApp (relleno). */
 export const WhatsAppIcon = ({ size = 24, ...p }: IconProps) => (

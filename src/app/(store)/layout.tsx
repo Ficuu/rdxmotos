@@ -17,7 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
   return {
     metadataBase: new URL(env().APP_URL),
-    title: { default: `${settings.storeName} · Cascos e indumentaria para moto`, template: `%s · ${settings.storeName}` },
+    // absolute: el layout raíz ya agrega el nombre de la tienda con su plantilla.
+    title: { absolute: `${settings.storeName} · Cascos e indumentaria para moto`, template: `%s · ${settings.storeName}` },
+    description: `Cascos, indumentaria y accesorios para moto en ${settings.storeName}.`,
     openGraph: { siteName: settings.storeName, locale: "es_AR", type: "website" },
   };
 }

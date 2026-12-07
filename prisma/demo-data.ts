@@ -523,7 +523,7 @@ async function loadStore(db: PrismaClient, uploadsDir: string): Promise<number> 
     city: "Córdoba",
     promoBarText: "Envío gratis en compras desde $150.000 · 10% OFF pagando por transferencia",
     benefits: [
-      { title: "Envíos a todo el país", text: "A domicilio o a sucursal de Correo Argentino" },
+      { title: "Envíos a todo el país", text: "A domicilio, con Correo Argentino" },
       { title: "10% OFF por transferencia", text: "El descuento se aplica en el checkout" },
       { title: "15% OFF en efectivo", text: "Retirando en el local" },
       { title: "Cambios sin vueltas", text: "Dentro de los 30 días" },

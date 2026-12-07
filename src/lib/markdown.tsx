@@ -122,12 +122,24 @@ export function renderInline(text: string): ReactNode[] {
   return out;
 }
 
-/** Texto plano (para meta description). */
+/**
+ * Texto plano (para meta description). Saltea los títulos si hay otro texto, saca viñetas y marcas,
+ * y une las líneas como oraciones.
+ */
 export function markdownToText(source: string, max = 160): string {
-  const text = source
-    .replace(/[#*_>`]/g, "")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/\s+/g, " ")
-    .trim();
+  const lines = source.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const body = lines.filter((l) => !/^#{1,6}\s/.test(l));
+  const text = (body.length ? body : lines)
+    .map((l) =>
+      l
+        .replace(/^(#{1,6}|[-*+]|\d+[.)]|>)\s+/, "")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/[*_`#]/g, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
+    .filter(Boolean)
+    .map((l, i, all) => (i === all.length - 1 || /[.!?:;…]$/.test(l) ? l : `${l}.`))
+    .join(" ");
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }

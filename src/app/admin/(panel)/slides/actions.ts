@@ -1,5 +1,6 @@
 "use server";
 
+import { assertId } from "@/lib/admin/parse";
 import { revalidatePath } from "next/cache";
 import { fail, fromError, fromZodError, ok, type ActionState } from "@/lib/action-state";
 import { slideSchema } from "@/lib/admin/schemas";
@@ -18,6 +19,7 @@ async function saveOptional(file: FormDataEntryValue | null): Promise<string | u
 }
 
 export async function saveSlideAction(id: string | null, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (id !== null) assertId(id);
   await requireAdmin();
   const parsed = slideSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);
@@ -71,6 +73,7 @@ export async function saveSlideAction(id: string | null, _prev: ActionState, for
 }
 
 export async function deleteSlideAction(id: string): Promise<ActionState> {
+  assertId(id);
   await requireAdmin();
   try {
     const slide = await db().heroSlide.delete({ where: { id } });

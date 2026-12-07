@@ -3,7 +3,11 @@ import { WhatsAppIcon } from "@/components/store/icons";
 import { getPublicSettings } from "@/lib/store/catalog";
 import { whatsappLink } from "@/lib/store/settings";
 
-export const metadata: Metadata = { title: "Contacto", alternates: { canonical: "/contacto" } };
+export const metadata: Metadata = {
+  title: "Contacto",
+  description: "Escribinos o llamanos por consultas sobre productos, talles o tu pedido.",
+  alternates: { canonical: "/contacto" },
+};
 
 export default async function ContactPage() {
   const settings = await getPublicSettings();

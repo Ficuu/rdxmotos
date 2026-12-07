@@ -243,9 +243,14 @@ export function CheckoutForm({ shippingCost, pickup, cashEnabled, transferDiscou
         <aside className="card checkout-aside" aria-label="Tu pedido">
           <h2>Tu pedido</h2>
           {quoteError && (
-            <p className="alert alert-error" role="alert">
-              {quoteError}
-            </p>
+            <>
+              <p className="alert alert-error" role="alert">
+                {quoteError}
+              </p>
+              <button type="button" className="btn btn-secondary btn-sm quote-retry" onClick={refresh}>
+                Reintentar
+              </button>
+            </>
           )}
           {quote && (
             <>

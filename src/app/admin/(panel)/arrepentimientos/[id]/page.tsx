@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { TextAreaField } from "@/components/ui/field";
+import { isId } from "@/lib/admin/parse";
 import { requireAdmin } from "@/lib/auth/admin";
 import { formatDateTime } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -16,7 +17,9 @@ type Params = { params: Promise<{ id: string }> };
 const DAY_MS = 86_400_000;
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  await requireAdmin();
   const { id } = await params;
+  if (!isId(id)) return {};
   const request = await db().withdrawalRequest.findUnique({ where: { id }, select: { code: true } });
   return { title: request?.code ?? "Arrepentimiento" };
 }
@@ -24,6 +27,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function WithdrawalPage({ params }: Params) {
   await requireAdmin();
   const { id } = await params;
+  if (!isId(id)) notFound();
   const request = await db().withdrawalRequest.findUnique({
     where: { id },
     include: {

@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!found) return {};
   return {
     title: found.category.name,
-    description: found.category.description ?? undefined,
+    description: found.category.description || `${found.category.name} para moto: modelos, colores, talles y precios.`,
     alternates: { canonical: `/productos/${categoria.join("/")}` },
   };
 }

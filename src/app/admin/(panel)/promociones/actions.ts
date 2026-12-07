@@ -1,5 +1,6 @@
 "use server";
 
+import { assertId } from "@/lib/admin/parse";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fromError, fromZodError, ok, type ActionState } from "@/lib/action-state";
@@ -41,6 +42,7 @@ function buildConfig(type: keyof typeof promotionConfigFields, scope: "TAGGED" |
 }
 
 export async function savePromotionAction(id: string | null, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (id !== null) assertId(id);
   await requireAdmin();
   const form = Object.fromEntries(formData);
   const base = promotionBaseSchema.safeParse(form);
@@ -68,6 +70,7 @@ export async function savePromotionAction(id: string | null, _prev: ActionState,
 }
 
 export async function deletePromotionAction(id: string): Promise<ActionState> {
+  assertId(id);
   await requireAdmin();
   const tags = await db().tag.count({ where: { promotionId: id } });
   try {

@@ -31,7 +31,7 @@ export interface PublicSettings {
 
 function defaultBenefits(cash: boolean): Benefit[] {
   return [
-    { title: "Envíos a todo el país", text: "A domicilio o a sucursal de Correo Argentino" },
+    { title: "Envíos a todo el país", text: "A domicilio, con Correo Argentino" },
     { title: "Pagá con transferencia", text: cash ? "O en efectivo al retirar en el local" : "Te pasamos los datos al confirmar el pedido" },
     { title: "Comprá con seguridad", text: "Tus datos siempre protegidos" },
   ];

@@ -56,8 +56,22 @@ async function image(name: string, w: number, h: number, bg: string): Promise<st
 
 let hashes: { admin: string; lockout: string } | undefined;
 
-/** Vacía la base y carga el escenario de referencia de qa.md. */
+/** Vacía la base y carga los datos de referencia de las pruebas. */
 export async function resetData(): Promise<void> {
+  // El TRUNCATE puede chocar con una consulta del servidor que sigue en curso (el proceso de
+  // vencimiento de impagos o un pedido de la prueba anterior): PostgreSQL corta uno de los dos
+  // con "deadlock detected" y se reintenta.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await loadData();
+    } catch (error) {
+      if ((error as { code?: string }).code !== "40P01" || attempt === 3) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 200 * attempt));
+    }
+  }
+}
+
+async function loadData(): Promise<void> {
   hashes ??= { admin: await bcrypt.hash(ADMIN.password, 10), lockout: await bcrypt.hash(ADMIN_LOCKOUT.password, 10) };
   const img = {
     negro: await image("e2e-negro", 600, 600, "#222222"),

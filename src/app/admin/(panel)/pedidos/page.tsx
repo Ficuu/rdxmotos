@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { Prisma } from "@/generated/prisma/client";
+import { firstParam } from "@/components/store/pagination";
 import { requireAdmin } from "@/lib/auth/admin";
 import { formatDateTime } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -15,11 +16,12 @@ const PAGE_SIZE = 30;
 const STATUSES = Object.keys(ORDER_STATUS_LABELS) as OrderStatus[];
 
 
-export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ estado?: string; q?: string; pagina?: string }> }) {
+export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ estado?: string; q?: string | string[]; pagina?: string }> }) {
   await requireAdmin();
   const sp = await searchParams;
   const status = STATUSES.includes(sp.estado as OrderStatus) ? (sp.estado as OrderStatus) : undefined;
-  const q = sp.q?.trim().slice(0, 100) || undefined;
+  // Un parámetro repetido llega como lista: se usa el primero.
+  const q = firstParam(sp.q)?.trim().slice(0, 100) || undefined;
   const page = pageNumber(sp.pagina);
 
   const where: Prisma.OrderWhereInput = { ...(status && { status }) };

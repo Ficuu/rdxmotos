@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { isId } from "@/lib/admin/parse";
 import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
 import { ConfirmButton } from "../../_components/confirm-button";
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Promoción" };
 export default async function EditPromotionPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
+  if (!isId(id)) notFound();
   const promotion = await db().promotion.findUnique({ where: { id }, include: { tags: { select: { id: true, label: true } } } });
   if (!promotion) notFound();
   return (

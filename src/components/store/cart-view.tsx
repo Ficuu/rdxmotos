@@ -10,7 +10,7 @@ import { useHydrated, useQuote } from "./use-quote";
 export function CartView() {
   const hydrated = useHydrated();
   const items = useCart();
-  const { quote, error, loading, notices, dismissNotices } = useQuote(items, null, null);
+  const { quote, error, loading, notices, dismissNotices, refresh } = useQuote(items, null, null);
 
   if (!hydrated || (items.length > 0 && !quote && !error)) {
     return (
@@ -37,9 +37,14 @@ export function CartView() {
       <div>
         {notices.length > 0 && <Notices notices={notices} onDismiss={dismissNotices} />}
         {error && (
-          <p className="alert alert-error" role="alert">
-            {error}
-          </p>
+          <>
+            <p className="alert alert-error" role="alert">
+              {error}
+            </p>
+            <button type="button" className="btn btn-secondary btn-sm quote-retry" onClick={refresh}>
+              Reintentar
+            </button>
+          </>
         )}
         {quote && (
           <ul className="cart-lines">

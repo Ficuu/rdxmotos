@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { firstParam } from "@/components/store/pagination";
 import { requireAdmin } from "@/lib/auth/admin";
 import { formatDateTime } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -10,11 +11,12 @@ export const metadata: Metadata = { title: "Suscriptores" };
 
 const PAGE_SIZE = 50;
 
-export default async function SubscribersPage({ searchParams }: { searchParams: Promise<{ pagina?: string; q?: string }> }) {
+export default async function SubscribersPage({ searchParams }: { searchParams: Promise<{ pagina?: string; q?: string | string[] }> }) {
   await requireAdmin();
   const sp = await searchParams;
   const page = pageNumber(sp.pagina);
-  const q = sp.q?.trim().slice(0, 100) || undefined;
+  // Un parámetro repetido llega como lista: se usa el primero.
+  const q = firstParam(sp.q)?.trim().slice(0, 100) || undefined;
   const where = { unsubscribedAt: null, ...(q && { email: { contains: q, mode: "insensitive" as const } }) };
   const [subscribers, total] = await Promise.all([
     db().newsletterSubscriber.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE }),

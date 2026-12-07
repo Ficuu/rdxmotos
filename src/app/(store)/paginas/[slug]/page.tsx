@@ -4,11 +4,12 @@ import { cache } from "react";
 import { Breadcrumb } from "@/components/store/breadcrumb";
 import { db } from "@/lib/db";
 import { Markdown, markdownToText } from "@/lib/markdown";
+import { isSlug } from "@/lib/validation/params";
 
 type Params = Promise<{ slug: string }>;
 
-const getPage = cache((slug: string) =>
-  db().page.findFirst({ where: { slug, published: true }, select: { slug: true, title: true, content: true, updatedAt: true } }),
+const getPage = cache(async (slug: string) =>
+  isSlug(slug) ? db().page.findFirst({ where: { slug, published: true }, select: { slug: true, title: true, content: true, updatedAt: true } }) : null,
 );
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {

@@ -1,5 +1,6 @@
 "use server";
 
+import { assertId } from "@/lib/admin/parse";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fromError, fromZodError, ok, type ActionState } from "@/lib/action-state";
@@ -23,6 +24,7 @@ function done(orderId: string, key: "pago" | "efectivo" | "estado" | "despacho")
 }
 
 export async function confirmPaymentAction(orderId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  assertId(orderId);
   const admin = await requireAdmin();
   const parsed = confirmPaymentSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);
@@ -41,6 +43,7 @@ export async function confirmPaymentAction(orderId: string, _prev: ActionState, 
 }
 
 export async function collectCashAction(orderId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  assertId(orderId);
   const admin = await requireAdmin();
   const parsed = confirmPaymentSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);
@@ -58,6 +61,7 @@ export async function collectCashAction(orderId: string, _prev: ActionState, for
 }
 
 export async function changeStatusAction(orderId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  assertId(orderId);
   const admin = await requireAdmin();
   const parsed = statusChangeSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);
@@ -72,6 +76,7 @@ export async function changeStatusAction(orderId: string, _prev: ActionState, fo
 
 /** Despacho con número de seguimiento cargado a mano (sin alta por API). */
 export async function manualDispatchAction(orderId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  assertId(orderId);
   const admin = await requireAdmin();
   const parsed = manualDispatchSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);
@@ -85,6 +90,7 @@ export async function manualDispatchAction(orderId: string, _prev: ActionState, 
 }
 
 export async function updateAdminNotesAction(orderId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  assertId(orderId);
   await requireAdmin();
   const parsed = adminNotesSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);

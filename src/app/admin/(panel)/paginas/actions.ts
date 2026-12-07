@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fromError, fromZodError, ok, type ActionState } from "@/lib/action-state";
-import { slugify } from "@/lib/admin/parse";
+import { slugify, assertId } from "@/lib/admin/parse";
 import { pageSchema } from "@/lib/admin/schemas";
 import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
 
 export async function savePageAction(id: string | null, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (id !== null) assertId(id);
   await requireAdmin();
   const parsed = pageSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);
@@ -27,6 +28,7 @@ export async function savePageAction(id: string | null, _prev: ActionState, form
 }
 
 export async function deletePageAction(id: string): Promise<ActionState> {
+  assertId(id);
   await requireAdmin();
   try {
     await db().page.delete({ where: { id } });

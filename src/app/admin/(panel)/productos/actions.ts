@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { fail, fromError, fromZodError, ok, type ActionState } from "@/lib/action-state";
-import { formToObject, slugify } from "@/lib/admin/parse";
+import { formToObject, slugify, assertId } from "@/lib/admin/parse";
 import { imageRowSchema, productSchema, variantGeneratorSchema, variantRowSchema } from "@/lib/admin/schemas";
 import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
@@ -63,6 +63,7 @@ export async function createProductAction(_prev: ActionState, formData: FormData
 }
 
 export async function updateProductAction(productId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  assertId(productId);
   await requireAdmin();
   const parsed = productSchema.safeParse(formToObject(formData, ["categoryIds", "tagIds"]));
   if (!parsed.success) return fromZodError(parsed.error);
@@ -83,6 +84,7 @@ export async function updateProductAction(productId: string, _prev: ActionState,
 }
 
 export async function deleteProductAction(productId: string): Promise<ActionState> {
+  assertId(productId);
   await requireAdmin();
   let images: { url: string }[];
   try {
@@ -101,6 +103,7 @@ export async function deleteProductAction(productId: string): Promise<ActionStat
 
 /** Crea las combinaciones color × talle que falten. */
 export async function generateVariantsAction(productId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  assertId(productId);
   await requireAdmin();
   const parsed = variantGeneratorSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);
@@ -137,6 +140,7 @@ export async function generateVariantsAction(productId: string, _prev: ActionSta
 
 /** Guarda stock, precio, SKU y estado de todas las variantes del producto. */
 export async function updateVariantsAction(productId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  assertId(productId);
   await requireAdmin();
   const variants = await db().productVariant.findMany({ where: { productId }, select: { id: true } });
   const fieldErrors: Record<string, string> = {};
@@ -172,6 +176,8 @@ export async function updateVariantsAction(productId: string, _prev: ActionState
 }
 
 export async function deleteVariantAction(productId: string, variantId: string): Promise<ActionState> {
+  assertId(productId);
+  assertId(variantId);
   await requireAdmin();
   try {
     await db().productVariant.delete({ where: { id: variantId, productId } });
@@ -185,6 +191,7 @@ export async function deleteVariantAction(productId: string, variantId: string):
 // ───────── Imágenes ─────────
 
 export async function uploadImagesAction(productId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  assertId(productId);
   await requireAdmin();
   const files = formData.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
   if (!files.length) return fail("Elegí al menos una imagen.", { fieldErrors: { images: "Elegí al menos una imagen" } });
@@ -211,6 +218,7 @@ export async function uploadImagesAction(productId: string, _prev: ActionState, 
 }
 
 export async function updateImagesAction(productId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  assertId(productId);
   await requireAdmin();
   const images = await db().productImage.findMany({ where: { productId }, select: { id: true } });
   const fieldErrors: Record<string, string> = {};
@@ -239,6 +247,8 @@ export async function updateImagesAction(productId: string, _prev: ActionState, 
 }
 
 export async function deleteImageAction(productId: string, imageId: string): Promise<ActionState> {
+  assertId(productId);
+  assertId(imageId);
   await requireAdmin();
   try {
     const image = await db().productImage.delete({ where: { id: imageId, productId } });
