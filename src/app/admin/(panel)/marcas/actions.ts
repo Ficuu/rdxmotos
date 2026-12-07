@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fromError, fromZodError, ok, type ActionState } from "@/lib/action-state";
-import { slugify } from "@/lib/admin/parse";
+import { slugify, assertId } from "@/lib/admin/parse";
 import { brandSchema } from "@/lib/admin/schemas";
 import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
@@ -16,6 +16,7 @@ function refresh() {
 }
 
 export async function saveBrandAction(id: string | null, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (id !== null) assertId(id);
   await requireAdmin();
   const parsed = brandSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);
@@ -51,6 +52,7 @@ export async function saveBrandAction(id: string | null, _prev: ActionState, for
 }
 
 export async function deleteBrandAction(id: string): Promise<ActionState> {
+  assertId(id);
   await requireAdmin();
   try {
     const brand = await db().brand.delete({ where: { id } });

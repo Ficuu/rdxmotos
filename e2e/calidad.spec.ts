@@ -99,7 +99,7 @@ test.describe("accesibilidad", () => {
 });
 
 test.describe("responsive", () => {
-  for (const width of [360, 768, 1366]) {
+  for (const width of [360, 390, 768, 1024, 1366, 1920]) {
     test(`sin scroll horizontal a ${width} px`, async ({ page }, info) => {
       await page.setViewportSize({ width, height: 900 });
       const { token, orderId } = await orderAndAdminPaths(page);

@@ -53,6 +53,12 @@ describe("markdown", () => {
     expect(markdownToText("## Casco **integral** con [visor](https://x.com)")).toBe("Casco integral con visor");
     expect(markdownToText("a".repeat(200), 20)).toHaveLength(20);
   });
+
+  it("la meta description saltea los títulos y arma oraciones con las viñetas", () => {
+    const source = "## Envíos\n\nEnviamos a todo el país por **Correo Argentino**.\n\n- Despacho en 48 h hábiles\n- Seguí tu pedido online";
+    expect(markdownToText(source)).toBe("Enviamos a todo el país por Correo Argentino. Despacho en 48 h hábiles. Seguí tu pedido online");
+    expect(markdownToText("1. Primero\n2) Segundo\n> Cita")).toBe("Primero. Segundo. Cita");
+  });
 });
 
 describe("tags visibles", () => {

@@ -1,5 +1,6 @@
 "use server";
 
+import { assertId } from "@/lib/admin/parse";
 import { revalidatePath } from "next/cache";
 import { fail, fromError, fromZodError, ok, type ActionState } from "@/lib/action-state";
 import { withdrawalResolutionSchema } from "@/lib/admin/schemas";
@@ -7,6 +8,7 @@ import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
 
 export async function resolveWithdrawalAction(id: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  assertId(id);
   const admin = await requireAdmin();
   const parsed = withdrawalResolutionSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);

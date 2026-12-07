@@ -3,7 +3,11 @@ import { PrivacyNote } from "@/components/store/privacy-note";
 import { WithdrawalForm } from "@/components/store/withdrawal-form";
 import { isPrivacyPolicyPublished } from "@/lib/store/pages";
 
-export const metadata: Metadata = { title: "Botón de arrepentimiento", alternates: { canonical: "/arrepentimiento" } };
+export const metadata: Metadata = {
+  title: "Botón de arrepentimiento",
+  description: "Arrepentite de una compra dentro de los 10 días corridos, sin dar explicaciones y sin necesidad de cuenta.",
+  alternates: { canonical: "/arrepentimiento" },
+};
 
 type Props = { searchParams: Promise<{ pedido?: string | string[] }> };
 

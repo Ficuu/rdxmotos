@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import type { Prisma } from "@/generated/prisma/client";
 import { Price } from "@/components/ui/price";
+import { firstParam } from "@/components/store/pagination";
 import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
 import { toCents } from "@/lib/money";
@@ -11,10 +12,11 @@ export const metadata: Metadata = { title: "Productos" };
 
 const PAGE_SIZE = 30;
 
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ q?: string; pagina?: string; ver?: string }> }) {
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ q?: string | string[]; pagina?: string; ver?: string }> }) {
   await requireAdmin();
   const sp = await searchParams;
-  const q = sp.q?.trim().slice(0, 100) || undefined;
+  // Un parámetro repetido llega como lista: se usa el primero.
+  const q = firstParam(sp.q)?.trim().slice(0, 100) || undefined;
   const page = pageNumber(sp.pagina);
   const filter = sp.ver === "inactivos" || sp.ver === "sin-stock" ? sp.ver : undefined;
 

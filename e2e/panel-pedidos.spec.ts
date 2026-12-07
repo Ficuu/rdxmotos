@@ -142,6 +142,32 @@ test.describe("panel de pedidos", () => {
     expect(order!.status).toBe("PENDING_PAYMENT");
   });
 
+  test("retiro con transferencia: pago, preparación y entrega en el local, sin despacho", async ({ page }) => {
+    const { number, token } = await placeOrder(page, { items: [{ variantId: IDS.guantesM, quantity: 2 }], delivery: "PICKUP" });
+    await login(page);
+    await openOrder(page, number);
+    await expect(page.locator("main")).toContainText("Retiro en el local");
+    await expect(badge(page)).toHaveText("Pendiente de pago");
+
+    await page.getByRole("button", { name: "Confirmar pago" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Pago confirmado. Se descontó el stock." })).toBeVisible();
+    await expect(badge(page)).toHaveText("Pagado");
+    expect(await stockOf(IDS.guantesM)).toBe(3);
+
+    await page.getByRole("button", { name: "Pasar a preparación" }).click();
+    await expect(badge(page)).toHaveText("En preparación");
+    // Con retiro no hay despacho ni número de seguimiento
+    await expect(page.getByRole("button", { name: "Marcar como despachado" })).toHaveCount(0);
+    await expect(page.getByLabel("Número de seguimiento")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Marcar como entregado" }).click();
+    await expect(badge(page)).toHaveText("Entregado");
+    await expect(history(page)).toHaveCount(4);
+
+    await page.goto(`/seguimiento/${token}`);
+    await expect(page.locator(".step[aria-current=step]")).toContainText("Retirado");
+  });
+
   test("retiro con efectivo se cobra y entrega en un paso", async ({ page }) => {
     const { number } = await placeOrder(page, { items: [{ variantId: IDS.guantesM, quantity: 1 }], payment: "CASH" });
     await login(page);

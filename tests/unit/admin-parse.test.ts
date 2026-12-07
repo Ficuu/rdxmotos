@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { csvCell, toCsv } from "@/lib/admin/csv";
-import { formToObject, parseMoneyInput, slugify } from "@/lib/admin/parse";
+import { assertId, formToObject, idField, isId, optionalIdField, parseMoneyInput, slugify } from "@/lib/admin/parse";
+import { isSlug } from "@/lib/validation/params";
 import { productSchema, promotionBaseSchema, settingsSchema } from "@/lib/admin/schemas";
 import { fromDateTimeLocal, toDateTimeLocal } from "@/lib/dates";
 
@@ -125,5 +126,30 @@ describe("settingsSchema: beneficios", () => {
     const bad = settingsSchema.safeParse({ ...base, benefits: [{ title: "", text: "Solo texto" }] });
     expect(bad.success).toBe(false);
     expect(bad.error?.issues[0]?.path).toEqual(["benefits", 0, "title"]);
+  });
+});
+
+describe("ids y slugs que llegan del navegador", () => {
+  it("assertId acepta ids y corta todo lo demás antes de llegar a la base", () => {
+    expect(() => assertId("clx0abc123def456ghi789jk")).not.toThrow();
+    expect(() => assertId("e2erh5")).not.toThrow();
+    for (const bad of ["", " ", "a b", "x".repeat(41), "../etc", { not: null }, ["id"], 42, null, undefined]) {
+      expect(() => assertId(bad), JSON.stringify(bad)).toThrow("Id inválido");
+    }
+    expect(isId("abc_DEF-123")).toBe(true);
+    expect(isId({ in: ["a"] })).toBe(false);
+  });
+
+  it("los ids de categorías, tags y marcas en los formularios también se validan", () => {
+    expect(idField.safeParse("e2ecascos").success).toBe(true);
+    expect(idField.safeParse("cascos; DROP").success).toBe(false);
+    expect(optionalIdField.parse("")).toBeUndefined();
+  });
+
+  it("isSlug solo deja pasar slugs", () => {
+    expect(isSlug("casco-halcon-rh5")).toBe(true);
+    for (const bad of ["Casco", "casco--rh5", "-casco", "casco rh5", "a".repeat(81), ["casco"], { contains: "a" }]) {
+      expect(isSlug(bad), JSON.stringify(bad)).toBe(false);
+    }
   });
 });

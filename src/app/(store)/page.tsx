@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { HeroCarousel } from "@/components/store/hero-carousel";
 import { BENEFIT_ICONS } from "@/components/store/icons";
@@ -6,6 +7,15 @@ import { ProductGrid } from "@/components/store/product-card";
 import { db } from "@/lib/db";
 import { featuredProducts, getPublicSettings, listProducts } from "@/lib/store/catalog";
 import { isPrivacyPolicyPublished } from "@/lib/store/pages";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  const payment = settings.cashEnabled ? "Pagá por transferencia o en efectivo al retirar en el local." : "Pagá por transferencia bancaria.";
+  return {
+    description: `Tienda online de ${settings.storeName}: cascos, indumentaria y accesorios para moto con envíos a todo el país. ${payment}`,
+    alternates: { canonical: "/" },
+  };
+}
 
 export default async function HomePage() {
   const [settings, slides, featured, privacyPublished] = await Promise.all([

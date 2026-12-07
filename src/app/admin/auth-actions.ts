@@ -61,9 +61,9 @@ export async function logoutAction(): Promise<void> {
 
 const passwordSchema = z
   .object({
-    current: z.string().min(1, "Ingresá tu contraseña actual"),
+    current: z.string().min(1, "Ingresá tu contraseña actual").max(200),
     password: z.string().min(MIN_PASSWORD_LENGTH, `Al menos ${MIN_PASSWORD_LENGTH} caracteres`).max(200),
-    confirm: z.string(),
+    confirm: z.string().max(200),
   })
   .refine((v) => v.password === v.confirm, { message: "Las contraseñas no coinciden", path: ["confirm"] });
 

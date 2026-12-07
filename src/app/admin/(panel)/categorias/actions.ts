@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fail, fromError, fromZodError, ok, type ActionState } from "@/lib/action-state";
-import { slugify } from "@/lib/admin/parse";
+import { slugify, assertId } from "@/lib/admin/parse";
 import { categorySchema } from "@/lib/admin/schemas";
 import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
@@ -25,6 +25,7 @@ async function createsCycle(id: string, parentId: string): Promise<boolean> {
 }
 
 export async function saveCategoryAction(id: string | null, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (id !== null) assertId(id);
   await requireAdmin();
   const parsed = categorySchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fromZodError(parsed.error);
@@ -52,6 +53,7 @@ export async function saveCategoryAction(id: string | null, _prev: ActionState, 
 }
 
 export async function deleteCategoryAction(id: string): Promise<ActionState> {
+  assertId(id);
   await requireAdmin();
   const children = await db().category.count({ where: { parentId: id } });
   if (children > 0) return fail("Tiene subcategorías: movelas o eliminalas primero.");

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
 import { TextAreaField, TextField } from "@/components/ui/field";
+import { isId } from "@/lib/admin/parse";
 import { requireAdmin } from "@/lib/auth/admin";
 import { formatDateTime } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -45,7 +46,9 @@ async function loadOrder(id: string) {
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  await requireAdmin();
   const { id } = await params;
+  if (!isId(id)) return {};
   const order = await db().order.findUnique({ where: { id }, select: { number: true } });
   return { title: order ? formatOrderNumber(order.number) : "Pedido" };
 }
@@ -58,6 +61,7 @@ const STATUS_BUTTONS = {
 export default async function OrderPage({ params, searchParams }: Params) {
   await requireAdmin();
   const { id } = await params;
+  if (!isId(id)) notFound();
   const { hecho } = await searchParams;
   const order = await loadOrder(id);
   if (!order) notFound();
@@ -79,7 +83,7 @@ export default async function OrderPage({ params, searchParams }: Params) {
         crumbs={[{ href: "/admin/pedidos", label: "Pedidos" }]}
         actions={<StatusBadge status={order.status} />}
       />
-      {hecho && DONE_MESSAGES[hecho] && (
+      {hecho && Object.hasOwn(DONE_MESSAGES, hecho) && (
         <div className="alert alert-success" role="status">
           {DONE_MESSAGES[hecho]}
         </div>

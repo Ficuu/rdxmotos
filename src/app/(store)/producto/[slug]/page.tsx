@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/store/breadcrumb";
 import { ProductPurchase } from "@/components/store/product-purchase";
+import { env } from "@/lib/env";
 import { Markdown, markdownToText } from "@/lib/markdown";
 import { formatARS, fromCents } from "@/lib/money";
 import { getProductBySlug, getPublicSettings } from "@/lib/store/catalog";
@@ -46,12 +47,14 @@ export default async function ProductPage({ params }: { params: Params }) {
   ];
 
   const inStock = product.variants.some((v) => v.stock > 0);
+  const absolute = (path: string) => new URL(path, env().APP_URL).toString();
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
+    url: absolute(`/producto/${product.slug}`),
     description: product.description ? markdownToText(product.description, 500) : undefined,
-    image: product.images.map((i) => i.url),
+    image: product.images.map((i) => absolute(i.url)),
     brand: product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
     offers: {
       "@type": "Offer",

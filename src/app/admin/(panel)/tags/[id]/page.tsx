@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { isId } from "@/lib/admin/parse";
 import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
 import { ConfirmButton } from "../../_components/confirm-button";
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: "Tag" };
 export default async function EditTagPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
+  if (!isId(id)) notFound();
   const tag = await db().tag.findUnique({ where: { id }, include: { _count: { select: { products: true } } } });
   if (!tag) notFound();
   return (

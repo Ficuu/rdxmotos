@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ActionForm, FieldError, SubmitButton } from "@/components/ui/action-form";
 import { TextField } from "@/components/ui/field";
+import { isId } from "@/lib/admin/parse";
 import { requireAdmin } from "@/lib/auth/admin";
 import { db } from "@/lib/db";
 import { ConfirmButton } from "../../_components/confirm-button";
@@ -21,7 +22,9 @@ import { ProductForm } from "../product-form";
 type Params = { params: Promise<{ id: string }>; searchParams: Promise<{ creado?: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  await requireAdmin();
   const { id } = await params;
+  if (!isId(id)) return {};
   const product = await db().product.findUnique({ where: { id }, select: { name: true } });
   return { title: product?.name ?? "Producto" };
 }
@@ -29,6 +32,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function EditProductPage({ params, searchParams }: Params) {
   await requireAdmin();
   const { id } = await params;
+  if (!isId(id)) notFound();
   const { creado } = await searchParams;
   const product = await db().product.findUnique({
     where: { id },

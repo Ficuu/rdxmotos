@@ -4,9 +4,11 @@ import { PROVINCES } from "@/lib/provinces";
 import {
   checkbox,
   hexColor,
+  idField,
   intField,
   linkField,
   moneyField,
+  optionalIdField,
   optionalIntField,
   optionalMoneyField,
   optionalString,
@@ -16,8 +18,8 @@ import {
 } from "@/lib/admin/parse";
 
 const optionalSlug = z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), slugField.optional());
-const optionalId = optionalString(40);
-const ids = z.array(z.string().max(40)).max(200);
+const optionalId = optionalIdField;
+const ids = z.array(idField).max(200);
 
 // ───────── Catálogo ─────────
 
