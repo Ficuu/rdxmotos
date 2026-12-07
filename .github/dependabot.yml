@@ -1,0 +1,11 @@
+# Las acciones de la CI están fijadas por SHA. Dependabot propone una vez por mes un PR que actualiza
+# el SHA y el comentario de versión; se revisa y se mergea como cualquier otro cambio, con la CI en verde.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
