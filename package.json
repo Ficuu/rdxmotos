@@ -19,6 +19,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:demo": "tsx prisma/demo.ts",
+    "catalog:import": "tsx prisma/import-catalog.ts",
     "postinstall": "prisma generate",
     "test:e2e": "playwright test"
   },

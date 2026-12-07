@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Listing } from "@/components/store/listing";
 import { firstParam, parsePage } from "@/components/store/pagination";
-import { findCategoryByPath, parseSort } from "@/lib/store/catalog";
+import { findCategoryByPath, isActiveProductSlug, parseSort } from "@/lib/store/catalog";
 
 type Params = Promise<{ categoria: string[] }>;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -21,7 +21,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function CategoryPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const [{ categoria }, sp] = await Promise.all([params, searchParams]);
   const found = await findCategoryByPath(categoria);
-  if (!found) notFound();
+  if (!found) {
+    // En la tienda anterior los productos estaban en /productos/<slug>: se redirigen a la ficha.
+    if (categoria.length === 1 && (await isActiveProductSlug(categoria[0]!))) permanentRedirect(`/producto/${categoria[0]}`);
+    notFound();
+  }
   const { category, parent } = found;
   const basePath = `/productos/${categoria.join("/")}`;
   const children = "children" in category ? category.children : [];

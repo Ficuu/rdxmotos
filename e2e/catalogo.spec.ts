@@ -58,6 +58,22 @@ test.describe("catálogo", () => {
     expect(sitemap).not.toContain("casco-inactivo");
   });
 
+  test("las URLs de producto de la tienda anterior redirigen a la ficha", async ({ page, request }) => {
+    const res = await request.get("/productos/casco-halcon-rh5/", { maxRedirects: 0 });
+    expect(res.status()).toBe(308);
+    const old = await request.get("/productos/casco-halcon-rh5", { maxRedirects: 0 });
+    expect(old.status()).toBe(308);
+    expect(old.headers()["location"]).toBe("/producto/casco-halcon-rh5");
+    await page.goto("/productos/casco-halcon-rh5/?variant=123");
+    await expect(page).toHaveURL(/\/producto\/casco-halcon-rh5$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Casco Halcón RH5");
+    // Las categorías siguen teniendo prioridad; un producto inactivo o inexistente da 404
+    expect((await request.get("/productos/cascos", { maxRedirects: 0 })).status()).toBe(200);
+    expect((await request.get("/productos/casco-inactivo", { maxRedirects: 0 })).status()).toBe(404);
+    expect((await request.get("/productos/no-existe", { maxRedirects: 0 })).status()).toBe(404);
+    expect((await request.get("/productos/cascos/casco-halcon-rh5", { maxRedirects: 0 })).status()).toBe(404);
+  });
+
   test("un producto sin stock se ve como 'Sin stock' y sin botón de compra", async ({ page }) => {
     await page.goto("/productos/cascos/integrales");
     await expect(page.locator(".product-card", { hasText: "Casco Agotado" }).getByText("Sin stock")).toBeVisible();

@@ -139,6 +139,14 @@ jobs:
       - run: INSECURE=1 deploy/smoke-test.sh https://localhost
       - name: Backup
         run: deploy/backup.sh ./backups && ls -l backups
+      - name: Importación del catálogo con la planilla de ejemplo
+        run: |
+          mkdir -p importacion && cp tests/fixtures/tiendanube/productos.csv importacion/
+          docker compose -f docker-compose.prod.yml --profile importar run --rm importar /importacion/productos.csv
+          docker compose -f docker-compose.prod.yml --profile importar run --rm importar /importacion/productos.csv --aplicar
+          # La URL de producto de la tienda anterior redirige a la ficha nueva
+          curl -ksS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://localhost/productos/guantes-touring | tee /dev/stderr | grep -q '^308 https://localhost/producto/guantes-touring$'
+          curl -ksS -o /dev/null -w '%{http_code}\n' https://localhost/producto/guantes-touring | grep -q '^200$'
       - if: always()
         run: docker compose -f docker-compose.prod.yml logs --tail 100
       - if: always()
