@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect, IDS, placeOrder, setCart, sql, test, waitForQuote } from "./support/fixtures";
 
 const PHONE = { width: 390, height: 844 };
@@ -56,36 +56,25 @@ test.describe("celular", () => {
     expect(found).toEqual({});
   });
 
-  test("el botón de WhatsApp no tapa los botones de compra, de confirmación ni el total", async ({ page }) => {
-    const covered: string[] = [];
+  test("WhatsApp va en la cabecera y no hay botón flotante que tape la compra o el total", async ({ page }) => {
     const float = page.locator(".whatsapp-float");
-    const check = async (label: string, target: Locator) => {
-      await expect(target).toBeVisible();
-      // Peor caso: el elemento pegado al borde de abajo de la pantalla, donde está el botón flotante
-      await target.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().bottom - window.innerHeight + 8));
-      if (!(await float.isVisible())) return;
-      const wa = (await float.boundingBox())!;
-      const el = (await target.boundingBox())!;
-      const overlap = !(wa.x + wa.width <= el.x || wa.x >= el.x + el.width || wa.y + wa.height <= el.y || wa.y >= el.y + el.height);
-      if (overlap) covered.push(label);
+    const header = page.locator(".site-header").getByRole("link", { name: "Escribinos por WhatsApp" });
+    const visibleOn = async (path: string) => {
+      await page.goto(path);
+      await expect(header).toBeVisible();
+      await expect(header).toHaveAttribute("href", /^https:\/\/wa\.me\//);
+      await expect(float).toBeHidden();
     };
-    // Donde no hay compra, el botón flotante está
+    await visibleOn("/");
+    await visibleOn("/producto/casco-halcon-rh5");
+    await setCart(page, [{ variantId: IDS.rh5NegroM, quantity: 1 }]);
+    await visibleOn("/carrito");
+    await visibleOn("/checkout");
+    // En escritorio vuelve el botón flotante y la cabecera no repite el ícono.
+    await page.setViewportSize({ width: 1366, height: 900 });
     await page.goto("/");
     await expect(float).toBeVisible();
-
-    await page.goto("/producto/casco-halcon-rh5");
-    await check("Agregar al carrito", page.getByRole("button", { name: "Agregar al carrito" }));
-    await setCart(page, [{ variantId: IDS.rh5NegroM, quantity: 1 }]);
-    await page.goto("/carrito");
-    await check("total del carrito", page.locator(".summary-total"));
-    await check("Iniciar compra", page.getByRole("link", { name: "Iniciar compra" }));
-    await page.goto("/checkout");
-    await waitForQuote(page);
-    await check("total del checkout", page.locator(".summary-total").first());
-    await check("Confirmar pedido", page.getByRole("button", { name: "Confirmar pedido" }));
-    // WhatsApp sigue a mano en la barra superior
-    await expect(page.locator(".top-bar").getByRole("link", { name: "WhatsApp" })).toBeVisible();
-    expect(covered).toEqual([]);
+    await expect(header).toBeHidden();
   });
 
   test("el carrusel usa la imagen vertical cuando está cargada", async ({ page }) => {

@@ -7,8 +7,8 @@ import { PrivacyNote } from "./privacy-note";
 
 export function Newsletter({ privacyPublished }: { privacyPublished: boolean }) {
   return (
-    <section className="newsletter" aria-labelledby="newsletter-title">
-      <div className="container newsletter-inner">
+    <section className="container newsletter" aria-labelledby="newsletter-title">
+      <div className="newsletter-inner">
         <div>
           <h2 id="newsletter-title">Suscribite a nuestro newsletter</h2>
           <p>Enterate primero de las novedades y promociones.</p>
