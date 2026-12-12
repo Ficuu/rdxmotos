@@ -2,10 +2,19 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CategoryNode } from "@/lib/store/catalog";
 import { CartLink } from "./cart-link";
-import { ChevronIcon, MenuIcon, SearchIcon } from "./icons";
+import { ChevronIcon, MenuIcon, SearchIcon, WhatsAppIcon } from "./icons";
 import { MobileMenuCloser } from "./mobile-menu-closer";
 
-export function Header({ categories, brands }: { categories: CategoryNode[]; brands: { name: string; slug: string }[] }) {
+export function Header({
+  categories,
+  brands,
+  whatsapp,
+}: {
+  categories: CategoryNode[];
+  brands: { name: string; slug: string }[];
+  /** En celular y tablet WhatsApp va en la cabecera en lugar del botón flotante. */
+  whatsapp: string | null;
+}) {
   return (
     <header className="site-header">
       <div className="container header-inner">
@@ -86,6 +95,11 @@ export function Header({ categories, brands }: { categories: CategoryNode[]; bra
           </button>
         </form>
 
+        {whatsapp && (
+          <a href={whatsapp} className="header-whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Escribinos por WhatsApp">
+            <WhatsAppIcon size={22} />
+          </a>
+        )}
         <CartLink />
       </div>
     </header>

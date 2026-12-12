@@ -13,7 +13,7 @@ export function TopBar({ text, whatsapp }: { text: string | null; whatsapp: stri
           </Link>
           <Link href="/seguimiento">Seguí tu pedido</Link>
           {whatsapp && (
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer">
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="top-bar-whatsapp">
               <WhatsAppIcon size={14} /> WhatsApp
             </a>
           )}

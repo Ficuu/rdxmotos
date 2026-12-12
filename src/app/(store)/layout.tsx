@@ -38,7 +38,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
         Saltar al contenido
       </a>
       <TopBar text={settings.promoBarText} whatsapp={wa} />
-      <Header categories={categories} brands={brands} />
+      <Header categories={categories} brands={brands} whatsapp={wa} />
       <main id="contenido" className="store-main">
         {children}
       </main>
