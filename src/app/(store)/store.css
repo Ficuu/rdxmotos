@@ -317,6 +317,8 @@
     flex-wrap: wrap;
     justify-content: center;
     column-gap: var(--space-3);
+    /* Los links ya miden 44 px de alto en celular: sin separación extra entre renglones. */
+    row-gap: 0;
     white-space: normal;
   }
   .site-header {
