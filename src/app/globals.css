@@ -209,10 +209,16 @@ img {
 .btn-link {
   min-height: 0;
   padding: 0;
+  border: 0;
+  cursor: pointer;
   color: var(--color-primary);
   background: none;
   text-decoration: underline;
   font-weight: 400;
+}
+/* Un <button> con aspecto de link toma la letra del texto que lo rodea (sin pisar tamaños más específicos). */
+:where(button.btn-link:not(.btn)) {
+  font: inherit;
 }
 .btn-sm {
   min-height: 40px;
