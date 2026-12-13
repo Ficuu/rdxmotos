@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 const GROUPS = [
   {
@@ -35,8 +36,16 @@ const GROUPS = [
 
 export function AdminNav() {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+  // En celular el menú es una fila que se desliza de costado: el ítem de la página actual queda a la vista.
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+  }, [pathname]);
   return (
-    <nav className="admin-nav" aria-label="Panel">
+    <nav className="admin-nav" aria-label="Panel" ref={navRef}>
       {GROUPS.map((group) => (
         <div key={group.title}>
           <div className="admin-nav-group">{group.title}</div>

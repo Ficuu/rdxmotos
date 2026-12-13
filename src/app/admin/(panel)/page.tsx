@@ -80,7 +80,8 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div className="admin-grid">
+      {/* Los últimos pedidos van a todo el ancho: la tabla tiene seis columnas y en dos columnas se cortaba. */}
+      <div className="stack">
         <section className="card">
           <h2>Últimos pedidos</h2>
           {recent.length === 0 ? (

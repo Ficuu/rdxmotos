@@ -27,7 +27,50 @@
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
   min-height: 100vh;
-  background: var(--color-bg-muted);
+  /* La columna de la barra lateral sigue en tinta aunque el contenido sea más largo que la pantalla. */
+  background: linear-gradient(to right, var(--color-primary) 240px, var(--color-bg-muted) 240px);
+}
+
+/* El panel es una herramienta de trabajo: botones, campos y tablas más compactos que en la tienda. */
+.admin .btn {
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  font-size: var(--text-base);
+}
+.admin .btn-sm {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+.admin .btn-link {
+  min-height: 0;
+  padding: 0;
+}
+.admin .input,
+.admin .select {
+  min-height: 44px;
+}
+.admin input[type="file"]::file-selector-button {
+  min-height: 32px;
+  margin-right: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-primary);
+  cursor: pointer;
+}
+.admin .table th,
+.admin .table td {
+  padding: var(--space-2) var(--space-3);
+}
+.admin .table td {
+  vertical-align: middle;
+}
+.admin .table .num {
+  white-space: nowrap;
 }
 .admin-sidebar {
   position: sticky;
@@ -58,15 +101,18 @@
   overflow-y: auto;
 }
 .admin-nav-group {
-  margin: var(--space-3) var(--space-4) var(--space-1);
+  margin: var(--space-4) var(--space-4) var(--space-1);
   font-size: var(--text-xs);
+  font-weight: 600;
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--color-on-dark-muted);
 }
 .admin-nav a {
-  display: block;
-  padding: 6px var(--space-4);
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
   border-left: 4px solid transparent;
   color: #fff;
   text-decoration: none;
@@ -157,12 +203,32 @@
   margin-bottom: var(--space-4);
 }
 .chip {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border-strong);
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-pill);
   font-size: var(--text-sm);
+  font-weight: 600;
   text-decoration: none;
   color: var(--color-text);
+  background: #fff;
+}
+/* La cantidad va como un número chico al lado del estado. */
+.chip span {
+  min-width: 1.5em;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  text-align: center;
+  color: var(--color-text-muted);
+  background: var(--color-bg-muted);
+}
+.chip[aria-current="true"] span {
+  color: var(--color-primary);
   background: #fff;
 }
 .chip[aria-current="true"] {
@@ -173,7 +239,7 @@
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
   margin-bottom: var(--space-5);
 }
@@ -183,7 +249,12 @@
 }
 .stat strong {
   display: block;
-  font-size: var(--text-2xl);
+  margin: var(--space-1) 0;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+  white-space: nowrap;
   color: var(--color-primary);
 }
 
@@ -461,6 +532,23 @@ address {
   font-style: normal;
   margin-bottom: var(--space-3);
 }
+@media (max-width: 1100px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* En celular las tarjetas van de a dos y más compactas; arrepentimientos y lo vendido ocupan el ancho. */
+@media (max-width: 600px) {
+  .stats {
+    gap: var(--space-3);
+  }
+  .stats .stat {
+    padding: var(--space-3) var(--space-4);
+  }
+  .stats .stat:nth-last-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+}
 @media (max-width: 1200px) {
   .admin-grid-wide {
     grid-template-columns: minmax(0, 1fr);
@@ -470,17 +558,51 @@ address {
 @media (max-width: 900px) {
   .admin {
     grid-template-columns: minmax(0, 1fr);
+    background: var(--color-bg-muted);
   }
+  /* La barra lateral pasa arriba: logo chico, menú en una fila que se desliza de costado y usuario en una línea. */
   .admin-sidebar {
     position: static;
     height: auto;
+    padding: var(--space-3) 0 0;
+  }
+  .admin-brand {
+    width: 132px;
+    margin: 0 var(--space-4) var(--space-3);
+    padding: 6px var(--space-2);
   }
   .admin-nav {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
+    gap: var(--space-1);
+    overflow-x: auto;
+    padding: 0 var(--space-4) var(--space-3);
+    scrollbar-width: none;
+  }
+  .admin-nav > div {
+    display: contents;
   }
   .admin-nav-group {
     display: none;
+  }
+  .admin-nav a {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-left: 0;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+  .admin-nav a[aria-current="page"] {
+    color: var(--color-primary);
+    background: #fff;
+  }
+  .admin-user {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+    padding: var(--space-2) var(--space-4);
   }
   .admin-main {
     padding: var(--space-4);
