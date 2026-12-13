@@ -30,7 +30,8 @@ function useReducedMotion() {
 }
 
 function SlideImage({ slide, priority }: { slide: SlideView; priority: boolean }) {
-  const common = { alt: slide.alt, sizes: "100vw", priority };
+  // El carrusel va dentro del contenedor de la tienda (1280 px con 24 px de margen a cada lado).
+  const common = { alt: slide.alt, sizes: "(min-width: 1280px) 1232px, calc(100vw - 32px)", priority };
   const {
     props: { srcSet: desktop, ...rest },
   } = getImageProps({ ...common, src: slide.imageUrl, width: 1920, height: 720 });
@@ -39,7 +40,14 @@ function SlideImage({ slide, priority }: { slide: SlideView; priority: boolean }
     <picture>
       {mobile && <source media="(max-width: 600px)" srcSet={mobile} />}
       <source media={mobile ? "(min-width: 601px)" : "all"} srcSet={desktop} />
-      <img {...rest} alt={slide.alt} className="hero-img" data-has-mobile={mobile ? "" : undefined} />
+      <img
+        {...rest}
+        alt={slide.alt}
+        // La primera imagen es el elemento más grande de la home: se pide antes que el resto.
+        fetchPriority={priority ? "high" : undefined}
+        className="hero-img"
+        data-has-mobile={mobile ? "" : undefined}
+      />
     </picture>
   );
 }

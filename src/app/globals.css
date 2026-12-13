@@ -362,6 +362,7 @@ img {
 }
 .price-current {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: var(--text-xl);
   font-weight: 800;
   color: var(--color-primary);

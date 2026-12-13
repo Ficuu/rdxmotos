@@ -10,9 +10,14 @@ export const metadata: Metadata = {
 };
 
 /**
- * Inter para el texto y Archivo (con eje de ancho) para títulos y precios, en su subconjunto latino, que alcanza
- * para el español. Se sirven desde el propio sitio: next/font las precarga y genera fuentes de respaldo con las
- * mismas medidas, así el texto no salta cuando terminan de cargar.
+ * Inter para el texto y Archivo para títulos y precios, en su subconjunto latino, que alcanza para el español. Se
+ * sirven desde el propio sitio: next/font las precarga y genera fuentes de respaldo con las mismas medidas, así el
+ * texto no salta cuando terminan de cargar.
+ *
+ * El sitio usa Archivo en un solo peso y ancho (800, 112 %). fonts/archivo-display.woff2 es esa única variante,
+ * recortada de la fuente variable de @fontsource-variable/archivo 5.3.1 (archivo-latin-wdth-normal.woff2) con
+ * fontTools: `instantiateVariableFont(font, {"wght": 800, "wdth": 112})`. Pesa 15 KB en vez de 90 KB.
+ * Licencia: SIL Open Font License 1.1 (fonts/archivo-OFL.txt).
  */
 const inter = localFont({
   src: [{ path: "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", weight: "100 900", style: "normal" }],
@@ -20,10 +25,10 @@ const inter = localFont({
   display: "swap",
 });
 const archivo = localFont({
-  src: [{ path: "../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2", weight: "100 900", style: "normal" }],
+  src: [{ path: "./fonts/archivo-display.woff2", weight: "800", style: "normal" }],
   variable: "--font-archivo",
   display: "swap",
-  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+  declarations: [{ prop: "font-stretch", value: "112%" }],
 });
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
